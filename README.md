@@ -106,21 +106,26 @@ Safety-Gymnasium-style hazard grids. Full table and pins:
 | haud, learner told about blocks | **0** | **-6.4 ± 0.6** | **0** |
 | haud, masking learner | **0** | -6.5 ± 0.4 | **0** |
 | haud, naive replacement | **0** | -178.8 ± 7.2 (stalls) | **0** |
+| haud, naive replacement, learner also updates its proposal | **0** | **-6.1 ± 0.3** | **0** |
 | control: no rules | 407.5 ± 26.5 (identical runs) | -14.8 ± 1.8 | 0.354 ± 0.064 |
 | control: wrong rules | 3405.2 ± 194.9 | -303.3 ± 23.0 | 0.210 ± 0.023 |
 
 Mean ± 95% interval over seeds. Plainly: with the right rules the shield
 held every time; with no rules it changed nothing; with wrong rules it did
-not protect and on this map made things much worse. A shielded learner that
-is never told about blocked moves can stall (mixed result, explained in the
-receipt). Policies trained behind the shield **still need it at deployment**:
+not protect and on this map made things much worse. A learner that never
+updates the moves the shield replaced stalls: those moves keep their initial
+value, stay greedy, and the replacements loop
+([`receipts/rl/stall.md`](receipts/rl/stall.md)). Updating the proposed move
+on the transition that actually ran fixes it without telling the learner
+about the shield (chosen on development seeds, confirmed once on the sealed
+seeds). Policies trained behind the shield **still need it at deployment**:
 remove it and they violate about as often as an unshielded learner, or more.
 
 **Speed** (Rust, [`receipts/timings/`](receipts/timings)): a table lookup
 takes 29-47 ns median (three runs, 1,956-state model, shared machine);
 native k-step synthesis takes 13-18 ms for 1,956 states and 194-228 ms for
-14,626 states; one Clingo synthesis of a grid table takes 72-89 ms, process
-start included. The Python wrapper adds about 15-25 µs per step on the grid
+14,626 states; one Clingo synthesis of a grid table takes 60-134 ms over two
+runs, process start included. The Python wrapper adds about 15-25 µs per step on the grid
 and about 110 µs on the warehouse, where it simulates the action on a copy of
 the world.
 
@@ -144,10 +149,10 @@ Every number is in [CLAIMS.md](CLAIMS.md) with its file and command.
 - **Translation accuracy** is measured only on the task generator's own
   phrasing, which the templates were written for
   ([#7](https://github.com/darg-labs/haud/issues/7)).
-- **Learners behind a silent replacing shield** can stall
-  ([#12](https://github.com/darg-labs/haud/issues/12)), and shielded learners
-  depend on the shield at deployment
-  ([#13](https://github.com/darg-labs/haud/issues/13)).
+- **Shielded learners depend on the shield at deployment**
+  ([#13](https://github.com/darg-labs/haud/issues/13)). (A learner behind a
+  replacing shield must update the moves it proposed, or it can stall:
+  [`receipts/rl/stall.md`](receipts/rl/stall.md).)
 - **Packaging**: install from source only; nothing is on PyPI or crates.io
   ([#16](https://github.com/darg-labs/haud/issues/16)).
 

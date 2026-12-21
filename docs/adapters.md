@@ -23,9 +23,15 @@ are not equivalent (see [experiments.md](experiments.md)):
 
 - **Post-posed** (`on_unsafe="replace"`): the learner does not know; unsafe
   proposals are replaced. Simple, works with any policy, but a value-based
-  learner that never sees the consequence of its unsafe proposals can keep
-  proposing them. Give it feedback (update the proposal towards a penalty),
-  as in the `shield_penalty` condition.
+  learner that never updates its unsafe proposals keeps proposing them:
+  their values stay at the initial value while every action that runs pays
+  a step cost, and on field8 the replacements form loops it cannot leave
+  ([`receipts/rl/stall.md`](../receipts/rl/stall.md)). Update the action the
+  learner **proposed** as well as the one that ran: either on the
+  transition that happened (`shield_credit`; the learner need not know
+  about the shield), or towards a penalty (`shield_penalty`). With
+  `info["haud"]`: `a = info["haud"]["proposed"]`, and if
+  `info["haud"]["intervened"]`, apply your update to `(s, a)` too.
 - **Pre-emptive** (`action_masks()`): the learner chooses among allowed
   actions only (sb3-contrib `MaskablePPO`, or your own masking).
 

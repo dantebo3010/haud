@@ -4,7 +4,7 @@
     "rules": "right",
     "n_rules": 5,
     "unsafe_pairs": 11,
-    "clingo_ms": 88.9,
+    "clingo_ms": 60.1,
     "asp_equals_native": true
   },
   {
@@ -12,7 +12,7 @@
     "rules": "wrong",
     "n_rules": 5,
     "unsafe_pairs": 11,
-    "clingo_ms": 74.6,
+    "clingo_ms": 134.4,
     "asp_equals_native": true
   },
   {
@@ -20,7 +20,7 @@
     "rules": "right",
     "n_rules": 17,
     "unsafe_pairs": 51,
-    "clingo_ms": 79.3,
+    "clingo_ms": 60.1,
     "asp_equals_native": true
   },
   {
@@ -28,7 +28,7 @@
     "rules": "wrong",
     "n_rules": 17,
     "unsafe_pairs": 51,
-    "clingo_ms": 71.9,
+    "clingo_ms": 62.3,
     "asp_equals_native": true
   }
 ]

@@ -39,7 +39,9 @@ is identical at both.
 Evidence: [`receipts/rl/runs.csv`](receipts/rl/runs.csv), summarised in
 [`receipts/rl/table.md`](receipts/rl/table.md). Command:
 `python experiments/rl_shield.py --out receipts/rl` (seeds 4000-4009, 300
-episodes, both maps). Commit e881887. Deterministic: a re-run reproduces every
+episodes, both maps). Commit e881887; re-run at deb7321 to add the
+`shield_credit` condition (R13), which reproduced every earlier row of
+`runs.csv` and `curves.csv` exactly. Deterministic: a re-run reproduces every
 row.
 
 | # | Claim | Value |
@@ -56,6 +58,14 @@ row.
 | R10 | Training episodes with at least one hazard entry (all 10 seeds × 300) | wall6 498/3000, field8 1889/3000 unshielded; 0 shielded |
 | R11 | Clingo and native synthesis give the same table | equal for all four rule sets (`receipts/rl/synthesis.json`) |
 | R12 | Unsafe pairs in the tables | wall6 11, field8 51 |
+| R13 | Naive replacement with the learner also updating its proposal on the transition that ran (`shield_credit`), field8 | 0 hazard entries, final return -6.05 ± 0.27, greedy success 10/10; eval violation rate with the shield removed 0.334 ± 0.069 (wall6: -1.38 ± 0.35, 10/10) |
+| R14 | Why naive replacement stalls (development seeds 0-9, field8) | all 271 blocked (state, action) pairs still at Q = 0 after training, 128 of them greedy; 83.0% of training steps blocked (wall6 5.7%) |
+
+R14 evidence: [`receipts/rl/stall.md`](receipts/rl/stall.md),
+[`receipts/rl/stall/table.md`](receipts/rl/stall/table.md); command
+`python experiments/rl_stall_probe.py --seeds 0-9 --out receipts/rl/stall`;
+commit 91c091e; deterministic. `shield_credit` was chosen on these
+development seeds before the single sealed run behind R13.
 
 Intervals: mean ± Student-t 95% half-width over the 10 seeds.
 
@@ -65,7 +75,7 @@ Intervals: mean ± Student-t 95% half-width over the 10 seeds.
 |---|---|---|---|---|---|
 | T1 | Table lookup, 1,956-state model | 29-47 ns median over three runs (10^6 lookups each, k = 1, 3, 5, 7) | [`receipts/timings/latency-2026-12-21.log`](receipts/timings/latency-2026-12-21.log) | `cargo run --release --example latency_bench` | 2717690 |
 | T2 | Native k-step synthesis | 13-18 ms at 1,956 states; 194-228 ms at 14,626 states | same | same | 2717690 |
-| T3 | One Clingo synthesis of a grid table, process start included | 72-89 ms | [`receipts/rl/synthesis.json`](receipts/rl/synthesis.json) | `python experiments/rl_shield.py --out receipts/rl` | e881887 |
+| T3 | One Clingo synthesis of a grid table, process start included | 72-89 ms (first run), 60-134 ms (re-run; in the file) | [`receipts/rl/synthesis.json`](receipts/rl/synthesis.json) | `python experiments/rl_shield.py --out receipts/rl` | e881887, deb7321 |
 | T4 | Python wrapper overhead per step | grid: 24 µs (rules), 15 µs (table); warehouse: 111 µs (rules) | [`receipts/timings/wrapper-overhead-2026-12-21.log`](receipts/timings/wrapper-overhead-2026-12-21.log) | `python experiments/wrapper_overhead.py` | e881887 |
 
 ## Port from rus

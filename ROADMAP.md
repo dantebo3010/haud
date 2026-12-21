@@ -9,7 +9,6 @@ and the other Darg Labs projects are on the
 - Run the LeRobot adapter against a real LeRobot policy in simulation, so the VLA part of the thesis rests on a test rather than a stub ([#1](https://github.com/darg-labs/haud/issues/1)).
 - Add a planner that usually succeeds when it ignores the rules, so the success cost of shielding can be measured directly ([#6](https://github.com/darg-labs/haud/issues/6)).
 - Measure English-to-ASP translation on held-out paraphrases instead of the task generator's own phrasing ([#7](https://github.com/darg-labs/haud/issues/7)).
-- Find out why a learner behind naive action replacement stalls on the field8 grid ([#12](https://github.com/darg-labs/haud/issues/12)).
 - Add English templates for package placement and stay-at rules ([#8](https://github.com/darg-labs/haud/issues/8)).
 - Test Python 3.13 in CI ([#11](https://github.com/darg-labs/haud/issues/11)).
 
