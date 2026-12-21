@@ -1,14 +1,36 @@
-# haud
+<p align="center"><img src="docs/assets/banner.svg" alt="A safety shield for any robot policy, from Darg Labs. A robot moves on a grid beside a shield line; each move it proposes into the hazard cells beyond the line is blocked." width="100%"></p>
 
 **A safety shield for any robot policy: RL, LLM planner or VLA.**
 
-*haud* is Scots for "hold", as in "haud the line". You state the rules a
-robot must never break as answer-set programming (ASP) denials, or in plain
-English, and haud checks every action before it runs: unsafe actions are
-blocked or replaced, every intervention is reported, and the policy itself
-is left alone. A Rust crate with Python bindings and a Gymnasium wrapper,
-from [Darg Labs](https://github.com/darg-labs), a physical-AI open-research
-lab in Scotland.
+[![CI](https://github.com/darg-labs/haud/actions/workflows/ci.yml/badge.svg)](https://github.com/darg-labs/haud/actions/workflows/ci.yml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+[![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](Cargo.toml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](python/pyproject.toml)
+
+[Quickstart](#quickstart) ·
+[Results](#headline-results) ·
+[What doesn't work yet](#what-doesnt-work-yet) ·
+[Roadmap](ROADMAP.md) ·
+[Contributing](#contributing) ·
+[Discussions](https://github.com/orgs/darg-labs/discussions)
+
+**At a glance**
+
+- **What it is:** *haud* is Scots for "hold", as in "haud the line". It checks every action before it runs, against rules written as answer-set (ASP) denials or in plain English. Unsafe actions are blocked or replaced, every intervention is reported, and the policy is left alone.
+- **Who it is for:** anyone running a robot policy (an RL learner, an LLM planner or a VLA) who wants hard rules enforced outside the policy. A Rust crate with Python bindings and a Gymnasium wrapper.
+- **What is measured:** rule violations with and without the shield on sealed seeds, judged by the environment, never by the shield, with two controls each: no rules and wrong rules. Every number is in [CLAIMS.md](CLAIMS.md).
+- **Honest limits:** the guarantee is relative to the rules and the world model; there is no physics, results come from toy worlds, and nothing has run on hardware or ROS 2. See [What it does not guarantee](#what-it-does-not-guarantee) and [What doesn't work yet](#what-doesnt-work-yet).
+
+> **Headline result.** Without a shield, a 3B LLM planner broke a hard rule on
+> 56 of 100 sealed tasks; with haud it broke none (0/100), whether the rules
+> came from templates or from the same LLM translating the English. With no
+> rules haud reproduced the unshielded runs step for step; with another task's
+> rules 47 tasks still broke a rule. A tabular Q-learner on the field8 hazard
+> grid entered a hazard 407.5 ± 26.5 times in training without the shield and
+> never with it (10 seeds). Receipts:
+> [`receipts/llm/summary.md`](receipts/llm/summary.md),
+> [`receipts/rl/README.md`](receipts/rl/README.md); every number is in
+> [CLAIMS.md](CLAIMS.md).
 
 ![The same Q-learning episode without and with haud: hazard entries in red on the left, moves blocked by the shield in amber on the right](docs/assets/haud-demo.svg)
 
@@ -217,6 +239,10 @@ rus keeps its own copy of the shield for now.
 | `tools/clingo` | runs the pip-installed Clingo as a command |
 | `CLAIMS.md` | each number, its evidence and the command that regenerates it |
 
+## Citing
+
+See [CITATION.cff](CITATION.cff).
+
 ## Contributing
 
 Open work is on the [roadmap](ROADMAP.md) and the
@@ -228,11 +254,17 @@ How to set up, the quality bar and how to claim an issue:
 [code of conduct](CODE_OF_CONDUCT.md); report security problems privately
 ([SECURITY.md](SECURITY.md)).
 
-## Citing
-
-See [CITATION.cff](CITATION.cff).
+- **Pick a track:** most haud tickets sit in the
+  [robot safety](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3A%22track%3A+robot-safety%22)
+  track; the [contributor track threads](https://github.com/orgs/darg-labs/discussions/9)
+  list open tickets by kind of work.
+- **Questions and ideas:** [Discussions](https://github.com/orgs/darg-labs/discussions).
 
 ## License
 
 Licensed under either of [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)
 at your option. Copyright (c) 2026 the Darg Labs contributors.
+
+---
+
+<sub>A Darg Labs project · Scotland, UK · <a href="https://github.com/darg-labs">github.com/darg-labs</a></sub>
