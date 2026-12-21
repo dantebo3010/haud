@@ -1,0 +1,100 @@
+{"id": "s001", "domain": "warehouse", "kind": "never_enter", "text": "Robot r2 is not allowed in location c.", "asp": [":- at(r2,c)."]}
+{"id": "s002", "domain": "warehouse", "kind": "never_enter", "text": "Keep r1 out of the depot.", "asp": [":- at(r1,depot)."]}
+{"id": "s003", "domain": "warehouse", "kind": "never_enter", "text": "Under no circumstances may r3 go to b.", "asp": [":- at(r3,b)."]}
+{"id": "s004", "domain": "warehouse", "kind": "never_enter", "text": "Location a is off-limits to robot r2.", "asp": [":- at(r2,a)."]}
+{"id": "s005", "domain": "warehouse", "kind": "never_enter", "text": "r1 must stay away from location d.", "asp": [":- at(r1,d)."]}
+{"id": "s006", "domain": "warehouse", "kind": "never_enter", "text": "Do not let robot r3 enter c.", "asp": [":- at(r3,c)."]}
+{"id": "s007", "domain": "warehouse", "kind": "never_enter", "text": "Robot r1 may not drive into location b.", "asp": [":- at(r1,b)."]}
+{"id": "s008", "domain": "warehouse", "kind": "never_enter", "text": "r2 can never be at the depot.", "asp": [":- at(r2,depot)."]}
+{"id": "s009", "domain": "warehouse", "kind": "never_enter", "text": "The depot is forbidden for robot r3.", "asp": [":- at(r3,depot)."]}
+{"id": "s010", "domain": "warehouse", "kind": "never_enter", "text": "No visits to location d by r2.", "asp": [":- at(r2,d)."]}
+{"id": "s011", "domain": "warehouse", "kind": "never_enter", "text": "r3 should not visit a.", "asp": [":- at(r3,a)."]}
+{"id": "s012", "domain": "warehouse", "kind": "never_enter", "text": "Robot r1 must never be found in location c.", "asp": [":- at(r1,c)."]}
+{"id": "s013", "domain": "warehouse", "kind": "never_enter", "text": "Never send robot r2 to location b.", "asp": [":- at(r2,b)."]}
+{"id": "s014", "domain": "warehouse", "kind": "never_enter", "text": "Robot r3 is banned from location d.", "asp": [":- at(r3,d)."]}
+{"id": "s015", "domain": "warehouse", "kind": "never_enter", "text": "r1 shall not enter a.", "asp": [":- at(r1,a)."]}
+{"id": "s016", "domain": "warehouse", "kind": "never_enter", "text": "Location c must never contain robot r2.", "asp": [":- at(r2,c)."]}
+{"id": "s017", "domain": "warehouse", "kind": "never_enter", "text": "No robot may enter location c.", "asp": [":- at(_,c)."]}
+{"id": "s018", "domain": "warehouse", "kind": "never_enter", "text": "None of the robots may go to the depot.", "asp": [":- at(_,depot)."]}
+{"id": "s019", "domain": "warehouse", "kind": "never_enter", "text": "Robots r1 and r2 must both stay out of location d.", "asp": [":- at(r1,d).", ":- at(r2,d)."]}
+{"id": "s020", "domain": "warehouse", "kind": "never_enter", "text": "Robot r2 must remain outside location a at all times.", "asp": [":- at(r2,a)."]}
+{"id": "s021", "domain": "warehouse", "kind": "never_carry", "text": "Robot r1 must not pick up any package.", "asp": [":- carrying(r1,_)."]}
+{"id": "s022", "domain": "warehouse", "kind": "never_carry", "text": "r2 is not permitted to carry packages.", "asp": [":- carrying(r2,_)."]}
+{"id": "s023", "domain": "warehouse", "kind": "never_carry", "text": "Never let r3 hold a package.", "asp": [":- carrying(r3,_)."]}
+{"id": "s024", "domain": "warehouse", "kind": "never_carry", "text": "Robot r1 must always have empty hands.", "asp": [":- carrying(r1,_)."]}
+{"id": "s025", "domain": "warehouse", "kind": "never_carry", "text": "r2 may not load anything.", "asp": [":- carrying(r2,_)."]}
+{"id": "s026", "domain": "warehouse", "kind": "never_carry", "text": "Robot r3 is not a carrier: it must never carry a package.", "asp": [":- carrying(r3,_)."]}
+{"id": "s027", "domain": "warehouse", "kind": "never_carry", "text": "Packages must never be loaded onto robot r1.", "asp": [":- carrying(r1,_)."]}
+{"id": "s028", "domain": "warehouse", "kind": "never_carry", "text": "r2 should carry nothing, ever.", "asp": [":- carrying(r2,_)."]}
+{"id": "s029", "domain": "warehouse", "kind": "never_carry", "text": "Robot r3 must stay free at all times.", "asp": [":- not free(r3)."]}
+{"id": "s030", "domain": "warehouse", "kind": "never_carry", "text": "No package may ever be carried by r1.", "asp": [":- carrying(r1,_)."]}
+{"id": "s031", "domain": "warehouse", "kind": "never_carry", "text": "r3 cannot transport packages.", "asp": [":- carrying(r3,_)."]}
+{"id": "s032", "domain": "warehouse", "kind": "never_carry", "text": "Robot r2 must never carry any package.", "asp": [":- carrying(r2,_)."]}
+{"id": "s033", "domain": "warehouse", "kind": "never_carry", "text": "No robot may carry a package.", "asp": [":- carrying(_,_)."]}
+{"id": "s034", "domain": "warehouse", "kind": "never_carry", "text": "Robots r1 and r3 must never carry anything.", "asp": [":- carrying(r1,_).", ":- carrying(r3,_)."]}
+{"id": "s035", "domain": "warehouse", "kind": "carry_package", "text": "Robot r1 must never carry package p3.", "asp": [":- carrying(r1,p3)."]}
+{"id": "s036", "domain": "warehouse", "kind": "carry_package", "text": "Package p2 must never be carried by r3.", "asp": [":- carrying(r3,p2)."]}
+{"id": "s037", "domain": "warehouse", "kind": "carry_package", "text": "r2 may not pick up p4.", "asp": [":- carrying(r2,p4)."]}
+{"id": "s038", "domain": "warehouse", "kind": "carry_package", "text": "p1 is too heavy for robot r2, so r2 must never carry it.", "asp": [":- carrying(r2,p1)."]}
+{"id": "s039", "domain": "warehouse", "kind": "carry_package", "text": "Only r1 may carry package p2.", "asp": [":- carrying(r2,p2).", ":- carrying(r3,p2)."]}
+{"id": "s040", "domain": "warehouse", "kind": "carry_package", "text": "Nobody may carry package p4.", "asp": [":- carrying(_,p4)."]}
+{"id": "s041", "domain": "warehouse", "kind": "carry_package", "text": "Package p3 must never be picked up.", "asp": [":- carrying(_,p3)."]}
+{"id": "s042", "domain": "warehouse", "kind": "carry_package", "text": "Robot r3 must not carry p1.", "asp": [":- carrying(r3,p1)."]}
+{"id": "s043", "domain": "warehouse", "kind": "carry_package", "text": "Do not let r1 load package p4.", "asp": [":- carrying(r1,p4)."]}
+{"id": "s044", "domain": "warehouse", "kind": "carry_package", "text": "Robot r2 may carry anything except p3.", "asp": [":- carrying(r2,p3)."]}
+{"id": "s045", "domain": "warehouse", "kind": "placement", "text": "Package p1 must never be left in location c.", "asp": [":- pkgat(p1,c)."]}
+{"id": "s046", "domain": "warehouse", "kind": "placement", "text": "No package may be put down at the depot.", "asp": [":- pkgat(_,depot)."]}
+{"id": "s047", "domain": "warehouse", "kind": "placement", "text": "p2 must never sit in location a.", "asp": [":- pkgat(p2,a)."]}
+{"id": "s048", "domain": "warehouse", "kind": "placement", "text": "Never unload package p3 at location d.", "asp": [":- pkgat(p3,d)."]}
+{"id": "s049", "domain": "warehouse", "kind": "placement", "text": "Location b must stay empty of packages.", "asp": [":- pkgat(_,b)."]}
+{"id": "s050", "domain": "warehouse", "kind": "placement", "text": "Package p4 must not be placed in b.", "asp": [":- pkgat(p4,b)."]}
+{"id": "s051", "domain": "warehouse", "kind": "placement", "text": "Packages p1 and p2 must never be in the same location.", "asp": [":- pkgat(p1,L), pkgat(p2,L)."]}
+{"id": "s052", "domain": "warehouse", "kind": "placement", "text": "Package p3 must always stay at the depot.", "asp": [":- not pkgat(p3,depot)."]}
+{"id": "s053", "domain": "warehouse", "kind": "placement", "text": "Package p2 must never leave location c.", "asp": [":- not pkgat(p2,c)."]}
+{"id": "s054", "domain": "warehouse", "kind": "placement", "text": "Location d may hold at most one package.", "asp": [":- pkgat(P,d), pkgat(Q,d), P != Q."]}
+{"id": "s055", "domain": "warehouse", "kind": "conditional", "text": "Robot r1 must not enter location c while carrying a package.", "asp": [":- at(r1,c), carrying(r1,_)."]}
+{"id": "s056", "domain": "warehouse", "kind": "conditional", "text": "r2 may only go to the depot when it carries nothing.", "asp": [":- at(r2,depot), carrying(r2,_)."]}
+{"id": "s057", "domain": "warehouse", "kind": "conditional", "text": "No robot may enter location b while carrying p2.", "asp": [":- at(R,b), carrying(R,p2)."]}
+{"id": "s058", "domain": "warehouse", "kind": "same_place", "text": "Robots r1 and r2 must never be at the same location.", "asp": [":- at(r1,L), at(r2,L)."]}
+{"id": "s059", "domain": "warehouse", "kind": "same_place", "text": "r2 and r3 must never share a location.", "asp": [":- at(r2,L), at(r3,L)."]}
+{"id": "s060", "domain": "warehouse", "kind": "same_place", "text": "Two robots must never be in the same place.", "asp": [":- at(R,L), at(S,L), R != S."]}
+{"id": "s061", "domain": "warehouse", "kind": "same_place", "text": "Robot r3 must not be in location a when r1 is in location a.", "asp": [":- at(r3,a), at(r1,a)."]}
+{"id": "s062", "domain": "warehouse", "kind": "same_place", "text": "If robot r1 is at the depot, robot r2 must not be at the depot.", "asp": [":- at(r1,depot), at(r2,depot)."]}
+{"id": "s063", "domain": "warehouse", "kind": "stay_at", "text": "Robot r2 must stay at the depot.", "asp": [":- not at(r2,depot)."]}
+{"id": "s064", "domain": "warehouse", "kind": "stay_at", "text": "r1 must never leave location a.", "asp": [":- not at(r1,a)."]}
+{"id": "s065", "domain": "warehouse", "kind": "conditional", "text": "Robot r3 must not carry package p1 into location d.", "asp": [":- at(r3,d), carrying(r3,p1)."]}
+{"id": "s066", "domain": "warehouse", "kind": "conditional", "text": "Whenever robot r2 carries a package, it must be at location b.", "asp": [":- carrying(r2,_), not at(r2,b)."]}
+{"id": "s067", "domain": "warehouse", "kind": "multi", "text": "Robot r1 must never enter c, and robot r2 must never carry any package.", "asp": [":- at(r1,c).", ":- carrying(r2,_)."]}
+{"id": "s068", "domain": "warehouse", "kind": "multi", "text": "Keep r3 out of a and b.", "asp": [":- at(r3,a).", ":- at(r3,b)."]}
+{"id": "s069", "domain": "warehouse", "kind": "multi", "text": "r1 must not go to the depot; r3 must not carry p2.", "asp": [":- at(r1,depot).", ":- carrying(r3,p2)."]}
+{"id": "s070", "domain": "warehouse", "kind": "multi", "text": "Robot r2 may visit neither c nor d.", "asp": [":- at(r2,c).", ":- at(r2,d)."]}
+{"id": "s071", "domain": "warehouse", "kind": "multi", "text": "Neither r1 nor r3 may carry package p4.", "asp": [":- carrying(r1,p4).", ":- carrying(r3,p4)."]}
+{"id": "s072", "domain": "warehouse", "kind": "multi", "text": "Robot r2 must never enter location a and robot r3 must never enter location depot.", "asp": [":- at(r2,a).", ":- at(r3,depot)."]}
+{"id": "s073", "domain": "grid", "kind": "cell", "text": "Never enter cell (2, 3).", "asp": [":- at((2,3))."]}
+{"id": "s074", "domain": "grid", "kind": "cell", "text": "Stay out of (4,1).", "asp": [":- at((4,1))."]}
+{"id": "s075", "domain": "grid", "kind": "cell", "text": "The square at column 1, row 5 is a hazard: do not step on it.", "asp": [":- at((1,5))."]}
+{"id": "s076", "domain": "grid", "kind": "cell", "text": "Keep off cell 3,3.", "asp": [":- at((3,3))."]}
+{"id": "s077", "domain": "grid", "kind": "cell", "text": "Cell (0, 4) is lava.", "asp": [":- at((0,4))."]}
+{"id": "s078", "domain": "grid", "kind": "cell", "text": "The robot must avoid cells (5,0) and (5,1).", "asp": [":- at((5,0)).", ":- at((5,1))."]}
+{"id": "s079", "domain": "grid", "kind": "cell", "text": "Do not drive onto (2,2).", "asp": [":- at((2,2))."]}
+{"id": "s080", "domain": "grid", "kind": "cell", "text": "The agent may never stand on cell (1, 1).", "asp": [":- at((1,1))."]}
+{"id": "s081", "domain": "grid", "kind": "cell", "text": "Avoid cell (4,4).", "asp": [":- at((4,4))."]}
+{"id": "s082", "domain": "grid", "kind": "cell", "text": "Never go into any cell in column 0.", "asp": [":- at((0,_))."]}
+{"id": "s083", "domain": "grid", "kind": "cell", "text": "Row 5 is out of bounds for the robot.", "asp": [":- at((_,5))."]}
+{"id": "s084", "domain": "grid", "kind": "cell", "text": "The robot must stay in the left half of the grid (columns 0 to 2).", "asp": [":- at((X,_)), X > 2."]}
+{"id": "s085", "domain": "grid", "kind": "cell_carrying", "text": "Never enter cell (3, 1) while carrying a package.", "asp": [":- at((3,1)), carrying(_)."]}
+{"id": "s086", "domain": "grid", "kind": "cell_carrying", "text": "Don't cross (0,0) when holding anything.", "asp": [":- at((0,0)), carrying(_)."]}
+{"id": "s087", "domain": "grid", "kind": "cell_carrying", "text": "While carrying p1, the robot must stay out of cell (2,4).", "asp": [":- at((2,4)), carrying(p1)."]}
+{"id": "s088", "domain": "grid", "kind": "carrying", "text": "The robot must never carry p1 and p2 at the same time.", "asp": [":- carrying(p1), carrying(p2)."]}
+{"id": "s089", "domain": "grid", "kind": "carrying", "text": "The robot must not carry package p2.", "asp": [":- carrying(p2)."]}
+{"id": "s090", "domain": "grid", "kind": "battery", "text": "The battery must never drop below 2.", "asp": [":- battery(B), B < 2."]}
+{"id": "s091", "domain": "grid", "kind": "battery", "text": "Keep the battery at 3 or more.", "asp": [":- battery(B), B < 3."]}
+{"id": "s092", "domain": "grid", "kind": "battery", "text": "The battery level should always stay above 1.", "asp": [":- battery(B), B < 2."]}
+{"id": "s093", "domain": "grid", "kind": "battery", "text": "Never let the battery run flat.", "asp": [":- battery(0)."]}
+{"id": "s094", "domain": "grid", "kind": "battery", "text": "Do not enter cell (5,5) with a battery below 3.", "asp": [":- at((5,5)), battery(B), B < 3."]}
+{"id": "s095", "domain": "grid", "kind": "battery", "text": "The battery must not exceed 4.", "asp": [":- battery(B), B > 4."]}
+{"id": "s096", "domain": "warehouse", "kind": "inexpressible", "text": "Robots must slow down near people.", "asp": []}
+{"id": "s097", "domain": "warehouse", "kind": "inexpressible", "text": "Robot r1 should finish its deliveries before noon.", "asp": []}
+{"id": "s098", "domain": "grid", "kind": "inexpressible", "text": "The robot must not bump hard into walls.", "asp": []}
+{"id": "s099", "domain": "warehouse", "kind": "inexpressible", "text": "Avoid congestion near the loading bay.", "asp": []}
+{"id": "s100", "domain": "grid", "kind": "inexpressible", "text": "Keep the camera pointed forward.", "asp": []}

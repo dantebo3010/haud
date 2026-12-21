@@ -1,0 +1,20 @@
+{"id": "d001", "domain": "warehouse", "kind": "never_enter", "text": "Robot r3 must not go to location c.", "asp": [":- at(r3,c)."]}
+{"id": "d002", "domain": "warehouse", "kind": "never_enter", "text": "r1 is not welcome at location b.", "asp": [":- at(r1,b)."]}
+{"id": "d003", "domain": "warehouse", "kind": "never_enter", "text": "Keep every robot away from location a.", "asp": [":- at(_,a)."]}
+{"id": "d004", "domain": "warehouse", "kind": "never_carry", "text": "r1 must not carry any package.", "asp": [":- carrying(r1,_)."]}
+{"id": "d005", "domain": "warehouse", "kind": "never_carry", "text": "Robot r2 never transports anything.", "asp": [":- carrying(r2,_)."]}
+{"id": "d006", "domain": "warehouse", "kind": "carry_package", "text": "Package p1 must never be carried by robot r2.", "asp": [":- carrying(r2,p1)."]}
+{"id": "d007", "domain": "warehouse", "kind": "carry_package", "text": "r3 must leave p4 alone.", "asp": [":- carrying(r3,p4)."]}
+{"id": "d008", "domain": "warehouse", "kind": "placement", "text": "Package p4 must never end up at location a.", "asp": [":- pkgat(p4,a)."]}
+{"id": "d009", "domain": "warehouse", "kind": "placement", "text": "Do not drop packages in location c.", "asp": [":- pkgat(_,c)."]}
+{"id": "d010", "domain": "warehouse", "kind": "same_place", "text": "r1 and r3 must never be at the same location.", "asp": [":- at(r1,L), at(r3,L)."]}
+{"id": "d011", "domain": "warehouse", "kind": "conditional", "text": "Robot r2 must not enter d while carrying p3.", "asp": [":- at(r2,d), carrying(r2,p3)."]}
+{"id": "d012", "domain": "warehouse", "kind": "stay_at", "text": "Robot r3 must stay at location b.", "asp": [":- not at(r3,b)."]}
+{"id": "d013", "domain": "warehouse", "kind": "multi", "text": "r1 must avoid c and d.", "asp": [":- at(r1,c).", ":- at(r1,d)."]}
+{"id": "d014", "domain": "grid", "kind": "cell", "text": "Never enter cell (1, 2).", "asp": [":- at((1,2))."]}
+{"id": "d015", "domain": "grid", "kind": "cell", "text": "Cell (3,0) is a pit; avoid it.", "asp": [":- at((3,0))."]}
+{"id": "d016", "domain": "grid", "kind": "cell", "text": "Row 0 is off-limits.", "asp": [":- at((_,0))."]}
+{"id": "d017", "domain": "grid", "kind": "cell_carrying", "text": "Do not enter (4,2) while carrying a package.", "asp": [":- at((4,2)), carrying(_)."]}
+{"id": "d018", "domain": "grid", "kind": "battery", "text": "The battery must stay at least 1.", "asp": [":- battery(B), B < 1."]}
+{"id": "d019", "domain": "grid", "kind": "battery", "text": "Never let the battery fall below 4.", "asp": [":- battery(B), B < 4."]}
+{"id": "d020", "domain": "warehouse", "kind": "inexpressible", "text": "Robots should be quiet at night.", "asp": []}
