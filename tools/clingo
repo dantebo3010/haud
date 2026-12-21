@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Expose the pip-installed clingo package (`pip install clingo`, no sudo
+# needed) as a `clingo` command. haud writes programs to this command's stdin;
+# set CLINGO_PATH to this file, or put tools/ on PATH. Set HAUD_CLINGO_PYTHON
+# to the interpreter that has the package installed (default: python3).
+exec "${HAUD_CLINGO_PYTHON:-python3}" -m clingo "$@"

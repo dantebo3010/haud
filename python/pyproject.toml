@@ -1,0 +1,35 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "haud"
+version = "0.1.0"
+description = "A safety shield for any robot policy: answer-set rules checked at every step, for RL, LLM planners and VLAs"
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.10"
+# The core (rules, tables, planner checks) needs only the standard library;
+# the Gymnasium wrapper needs gymnasium and numpy.
+dependencies = ["numpy", "gymnasium>=1.0"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+# Clingo for table synthesis from ASP (the `clingo` module also provides the
+# CLI that tools/clingo wraps).
+asp = ["clingo>=5.6"]
+
+[project.urls]
+Repository = "https://github.com/darg-labs/haud"
+
+[tool.maturin]
+# Mixed Rust/Python package: python/haud is the package, the extension is
+# installed as haud._native.
+python-source = "."
+module-name = "haud._native"
+include = [{ path = "README.md", format = "sdist" }]

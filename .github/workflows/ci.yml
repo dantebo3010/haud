@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+
+jobs:
+  rust:
+    name: Rust (fmt, clippy, test)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Clingo for the ASP synthesis tests (tools/clingo wraps the pip package).
+      - run: pip install clingo==5.8.3
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: echo "PYO3_PYTHON=$(which python)" >> "$GITHUB_ENV"
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check
+      - name: cargo clippy (all features, all targets)
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: cargo test (Clingo required)
+        env:
+          CLINGO_PATH: ${{ github.workspace }}/tools/clingo
+          HAUD_CLINGO_PYTHON: python
+          HAUD_REQUIRE_CLINGO: "1"
+        run: cargo test -p haud --all-features
+      - name: examples run
+        env:
+          CLINGO_PATH: ${{ github.workspace }}/tools/clingo
+          HAUD_CLINGO_PYTHON: python
+        run: cargo run --example grid_shield
+
+  msrv:
+    name: MSRV (1.80)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.80"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: msrv
+      - name: cargo build -p haud --all-features
+        run: cargo build -p haud --all-features
+
+  python:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: py-${{ matrix.python }}
+      - name: pip install ./python (fresh venv, as users install it)
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install ./python pytest clingo==5.8.3
+      - name: pytest (Clingo required)
+        env:
+          CLINGO_PATH: ${{ github.workspace }}/tools/clingo
+          HAUD_REQUIRE_CLINGO: "1"
+        run: |
+          . .venv/bin/activate
+          export HAUD_CLINGO_PYTHON=$(which python)
+          python -m pytest -q python/tests
+      - name: quickstart and experiment smoke runs
+        env:
+          CLINGO_PATH: ${{ github.workspace }}/tools/clingo
+        run: |
+          . .venv/bin/activate
+          export HAUD_CLINGO_PYTHON=$(which python)
+          python examples/quickstart.py
+          python experiments/rl_shield.py --n-seeds 1 --maps wall6 --out "$RUNNER_TEMP/rl"
+          python experiments/make_demo.py --check

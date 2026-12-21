@@ -1,0 +1,33 @@
+[package]
+name = "haud"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/darg-labs/haud"
+description = "A safety shield for any robot policy: answer-set rules checked at every step, for RL, LLM planners and VLAs"
+keywords = ["safety-shield", "safe-rl", "answer-set", "clingo", "robotics"]
+categories = ["algorithms", "science::robotics", "simulation"]
+readme = "README.md"
+authors = ["the Darg Labs contributors"]
+exclude = ["receipts/", "docs/assets/", "experiments/", "python/"]
+publish = false
+
+[workspace]
+members = [".", "python"]
+
+[features]
+default = []
+# An OpenAI-compatible chat client (llama.cpp `llama-server`, vLLM, Ollama...)
+# for the natural-language -> ASP rule translator. The translator logic,
+# prompt and repair loop are always compiled; only the HTTP client is gated.
+llm = ["dep:ureq", "dep:serde_json"]
+
+[dependencies]
+regex = "1.10"
+ureq = { version = "2.10", optional = true, default-features = false, features = ["json"] }
+serde_json = { version = "1.0", optional = true }
+
+[[example]]
+name = "nl_to_shield_llm"
+required-features = ["llm"]
