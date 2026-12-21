@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use haud, please cite it as below."
+title: "haud: a safety shield for any robot policy"
+type: software
+authors:
+  - name: "the Darg Labs contributors"
+repository-code: "https://github.com/darg-labs/haud"
+license: "MIT OR Apache-2.0"
+version: "0.1.0"
+date-released: "2026-12-21"
+keywords:
+  - safety shield
+  - answer set programming
+  - safe reinforcement learning
+  - LLM planning
+  - robotics
+references:
+  - type: conference-paper
+    title: "From Errors to Proofs: Minimal-Core-Guided Repair for Neuro-Symbolic Constraint Solving"
+    authors:
+      - family-names: Sarkar
+        given-names: Dipankar
+    conference:
+      name: "IJCAI-ECAI 2026 Workshop on Logic and Symbolic Reasoning (LogiSymb)"
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2608.14771"
+    url: "https://arxiv.org/abs/2608.14771"
+  - type: software
+    title: "rus: a Rust robotics runtime"
+    authors:
+      - name: "the Darg Labs contributors"
+    repository-code: "https://github.com/darg-labs/rus"
+    notes: "haud's shield, the WarehouseSafe task family and the hazard grid come from rus."

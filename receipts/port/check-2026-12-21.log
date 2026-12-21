@@ -1,0 +1,3 @@
+# experiments/check_against_rus.py --seeds 0-499 (development seeds). haud commit 2717690 against rus commit d705343 (rus_gym built from crates/rus-gym; the world code is unchanged through 15bd89a). Python 3.12.14. Date 2026-12-21.
+WarehouseSafe: 500 seeds (0-499), 5134 steps, all identical
+Warehouse: 500 seeds (0-499), 15000 steps, all identical

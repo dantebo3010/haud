@@ -1,7 +1,7 @@
 """The warehouse port must reproduce rus exactly.
 
 The digests below were computed from rus's ``rus_gym._native.SkillWorld``
-(rus commit 15bd89a) over development seeds 0-199: task text, rules and a
+(rus commit d705343) over development seeds 0-199: task text, rules and a
 random trajectory per seed (``_port_digest.digest``). The same digest from
 the port must match. ``experiments/check_against_rus.py`` repeats the check
 step by step when rus_gym is installed.

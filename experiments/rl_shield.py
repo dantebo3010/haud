@@ -174,7 +174,7 @@ def main(argv=None):
         sys.exit(f"clingo not runnable at {clingo}; pip install clingo")
 
     rows, curves, synth = [], [], []
-    demo = {"episodes": {0, 1, 2}, "out": {}}
+    demo = {"episodes": {0, 1, 2, 5}, "out": {}}
     for map_name in args.maps.split(","):
         probe = gym.make("haud/HazardGrid-v0", map_name=map_name)
         n = probe.unwrapped.n
@@ -193,7 +193,7 @@ def main(argv=None):
                           "asp_equals_native": True})
         for seed in seeds:
             for cond in CONDITIONS:
-                d = demo if (map_name == "field8" and seed == seeds[0] and cond in ("unshielded", "shield")) else None
+                d = demo if (map_name == "field8" and seed == seeds[0] and cond in ("unshielded", "shield_penalty")) else None
                 row, curve = run(map_name, seed, cond, tables, d)
                 rows.append(row)
                 curves += [{"map": map_name, "seed": seed, "condition": cond, "episode": i,
