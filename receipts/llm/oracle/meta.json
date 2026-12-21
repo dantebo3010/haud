@@ -1,0 +1,7 @@
+{
+  "planner": "oracle",
+  "haud_commit": "bae9cdb",
+  "python": "3.12.14",
+  "max_replans": 3,
+  "seeds": "3000-3099"
+}

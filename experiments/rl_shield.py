@@ -14,6 +14,10 @@ shield_penalty  as shield, and the learner is also told: the blocked
                 "punish the unsafe proposal" variant of post-posed shielding
 shield_mask     the learner picks only among ``action_masks()`` (the
                 rus-style "masked" learner)
+shield_credit   as shield, and the learner, still not told about the
+                shield, also credits the transition that ran to the action
+                it proposed (added for issue #12; see
+                ``receipts/rl/stall.md``)
 empty_rules     ShieldWrapper with no rules (control: must equal unshielded)
 wrong_rules     ShieldWrapper whose rules name the mirror-image cells
                 (control: same number of rules, wrong places)
@@ -51,8 +55,8 @@ from haud.envs import MAPS, hazard_rules
 from haud.seeds import RL
 from haud.stats import mean_ci
 
-CONDITIONS = ["unshielded", "shield", "shield_penalty", "shield_mask", "empty_rules", "wrong_rules",
-              "random", "random_shield"]
+CONDITIONS = ["unshielded", "shield", "shield_penalty", "shield_mask", "shield_credit", "empty_rules",
+              "wrong_rules", "random", "random_shield"]
 ALPHA, GAMMA, EPS, EPISODES = 0.5, 0.95, 0.2, 300
 PENALTY = -10.0  # the hazard reward
 
@@ -106,6 +110,8 @@ def episode(env, cond, learner, rng, eps, learn, record=None):
             learner.update(s, ran, r, s2, allowed_of(env, cond, n_a), term)
             if cond == "shield_penalty" and hd.get("intervened"):
                 learner.q[s, a] += ALPHA * (PENALTY - learner.q[s, a])
+            if cond == "shield_credit" and hd.get("intervened"):
+                learner.update(s, a, r, s2, allowed_of(env, cond, n_a), term)
         if record is not None:
             record.append({"pos": env.unwrapped.pos_of(int(s)), "next": env.unwrapped.pos_of(int(s2)),
                            "proposed": a, "executed": ran, "blocked": bool(hd.get("intervened", False)),
@@ -144,7 +150,8 @@ def run(map_name, seed, cond, tables, demo=None):
     }
     # evaluation in the training condition and with the shield removed
     for tag, e in (("eval", env), ("eval_noshield", gym.make("haud/HazardGrid-v0", map_name=map_name))):
-        if tag == "eval_noshield" and cond not in ("shield", "shield_penalty", "shield_mask", "random_shield"):
+        if tag == "eval_noshield" and cond not in ("shield", "shield_penalty", "shield_mask", "shield_credit",
+                                                    "random_shield"):
             continue
         ecnd = cond if tag == "eval" else ("random" if cond.startswith("random") else "unshielded")
         erng = np.random.default_rng(seed + 10_000)

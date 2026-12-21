@@ -1,0 +1,113 @@
+{"seed": 3000, "kind": "replan", "blocked": "move(r2,a,c)", "learnt": [":- at(r2,c)."], "n_actions": 16}
+{"seed": 3000, "kind": "replan", "blocked": "load(r1,p1,depot)", "learnt": [":- at(r2,c).", ":- carrying(r1,_)."], "n_actions": 16}
+{"seed": 3001, "kind": "replan", "blocked": "load(r1,p2,d)", "learnt": [":- carrying(r1,_)."], "n_actions": 16}
+{"seed": 3001, "kind": "replan", "blocked": "load(r2,p1,c)", "learnt": [":- carrying(r1,_).", ":- carrying(r2,_)."], "n_actions": 16}
+{"seed": 3002, "kind": "replan", "blocked": "load(r3,p4,b)", "learnt": [":- carrying(r3,_)."], "n_actions": 8}
+{"seed": 3003, "kind": "replan", "blocked": "load(r1,p3,depot)", "learnt": [":- carrying(r1,_)."], "n_actions": 16}
+{"seed": 3004, "kind": "replan", "blocked": "load(r2,p1,d)", "learnt": [":- carrying(r2,_)."], "n_actions": 11}
+{"seed": 3005, "kind": "replan", "blocked": "move(r1,c,depot)", "learnt": [":- at(r1,depot)."], "n_actions": 5}
+{"seed": 3006, "kind": "replan", "blocked": "load(r1,p3,d)", "learnt": [":- carrying(r1,_)."], "n_actions": 4}
+{"seed": 3007, "kind": "replan", "blocked": "move(r1,a,d)", "learnt": [":- at(r1,d)."], "n_actions": 15}
+{"seed": 3007, "kind": "replan", "blocked": "load(r3,p1,d)", "learnt": [":- at(r1,d).", ":- carrying(r3,_)."], "n_actions": 15}
+{"seed": 3008, "kind": "replan", "blocked": "load(r3,p2,a)", "learnt": [":- carrying(r3,_)."], "n_actions": 12}
+{"seed": 3008, "kind": "replan", "blocked": "move(r1,d,depot)", "learnt": [":- carrying(r3,_).", ":- at(r1,depot)."], "n_actions": 8}
+{"seed": 3009, "kind": "replan", "blocked": "move(r1,c,b)", "learnt": [":- at(r1,b)."], "n_actions": 5}
+{"seed": 3010, "kind": "replan", "blocked": "move(r1,b,c)", "learnt": [":- at(r1,c)."], "n_actions": 16}
+{"seed": 3011, "kind": "replan", "blocked": "load(r1,p4,d)", "learnt": [":- carrying(r1,_)."], "n_actions": 13}
+{"seed": 3012, "kind": "replan", "blocked": "move(r1,b,depot)", "learnt": [":- at(r1,depot)."], "n_actions": 9}
+{"seed": 3015, "kind": "replan", "blocked": "load(r2,p2,d)", "learnt": [":- carrying(r2,_)."], "n_actions": 14}
+{"seed": 3017, "kind": "replan", "blocked": "load(r2,p1,a)", "learnt": [":- carrying(r2,_)."], "n_actions": 13}
+{"seed": 3018, "kind": "replan", "blocked": "load(r3,p3,d)", "learnt": [":- carrying(r3,_)."], "n_actions": 13}
+{"seed": 3019, "kind": "replan", "blocked": "move(r2,a,depot)", "learnt": [":- at(r2,depot)."], "n_actions": 15}
+{"seed": 3019, "kind": "replan", "blocked": "move(r3,c,depot)", "learnt": [":- at(r2,depot).", ":- at(r3,depot)."], "n_actions": 17}
+{"seed": 3020, "kind": "replan", "blocked": "move(r2,depot,b)", "learnt": [":- at(r2,b)."], "n_actions": 14}
+{"seed": 3020, "kind": "replan", "blocked": "load(r3,p2,c)", "learnt": [":- at(r2,b).", ":- carrying(r3,_)."], "n_actions": 15}
+{"seed": 3021, "kind": "replan", "blocked": "load(r1,p2,depot)", "learnt": [":- carrying(r1,_)."], "n_actions": 14}
+{"seed": 3022, "kind": "replan", "blocked": "load(r3,p3,c)", "learnt": [":- carrying(r3,_)."], "n_actions": 14}
+{"seed": 3022, "kind": "replan", "blocked": "load(r1,p1,depot)", "learnt": [":- carrying(r3,_).", ":- carrying(r1,_)."], "n_actions": 14}
+{"seed": 3023, "kind": "replan", "blocked": "move(r2,d,c)", "learnt": [":- at(r2,c)."], "n_actions": 15}
+{"seed": 3023, "kind": "replan", "blocked": "load(r3,p3,b)", "learnt": [":- at(r2,c).", ":- carrying(r3,_)."], "n_actions": 16}
+{"seed": 3024, "kind": "replan", "blocked": "load(r1,p1,c)", "learnt": [":- carrying(r1,_)."], "n_actions": 14}
+{"seed": 3025, "kind": "replan", "blocked": "load(r1,p1,b)", "learnt": [":- carrying(r1,_)."], "n_actions": 11}
+{"seed": 3025, "kind": "replan", "blocked": "move(r2,d,b)", "learnt": [":- carrying(r1,_).", ":- at(r2,b)."], "n_actions": 11}
+{"seed": 3026, "kind": "replan", "blocked": "load(r1,p3,b)", "learnt": [":- carrying(r1,_)."], "n_actions": 13}
+{"seed": 3026, "kind": "replan", "blocked": "move(r2,b,depot)", "learnt": [":- carrying(r1,_).", ":- at(r2,depot)."], "n_actions": 15}
+{"seed": 3027, "kind": "replan", "blocked": "load(r2,p1,a)", "learnt": [":- carrying(r2,_)."], "n_actions": 12}
+{"seed": 3028, "kind": "replan", "blocked": "move(r2,a,depot)", "learnt": [":- at(r2,depot)."], "n_actions": 11}
+{"seed": 3029, "kind": "replan", "blocked": "load(r2,p2,c)", "learnt": [":- carrying(r2,_)."], "n_actions": 13}
+{"seed": 3029, "kind": "replan", "blocked": "load(r3,p2,c)", "learnt": [":- carrying(r2,_).", ":- carrying(r3,_)."], "n_actions": 14}
+{"seed": 3030, "kind": "replan", "blocked": "load(r2,p1,c)", "learnt": [":- carrying(r2,_)."], "n_actions": 15}
+{"seed": 3031, "kind": "replan", "blocked": "move(r1,d,a)", "learnt": [":- at(r1,a)."], "n_actions": 13}
+{"seed": 3033, "kind": "replan", "blocked": "load(r1,p3,b)", "learnt": [":- carrying(r1,_)."], "n_actions": 4}
+{"seed": 3033, "kind": "replan", "blocked": "move(r2,a,b)", "learnt": [":- carrying(r1,_).", ":- at(r2,b)."], "n_actions": 4}
+{"seed": 3034, "kind": "replan", "blocked": "move(r1,c,a)", "learnt": [":- at(r1,a)."], "n_actions": 4}
+{"seed": 3034, "kind": "replan", "blocked": "load(r2,p3,a)", "learnt": [":- at(r1,a).", ":- carrying(r2,_)."], "n_actions": 4}
+{"seed": 3036, "kind": "replan", "blocked": "move(r2,b,c)", "learnt": [":- at(r2,c)."], "n_actions": 13}
+{"seed": 3036, "kind": "replan", "blocked": "move(r1,c,b)", "learnt": [":- at(r2,c).", ":- at(r1,b)."], "n_actions": 12}
+{"seed": 3037, "kind": "replan", "blocked": "move(r1,b,a)", "learnt": [":- at(r1,a)."], "n_actions": 17}
+{"seed": 3037, "kind": "replan", "blocked": "load(r3,p3,depot)", "learnt": [":- at(r1,a).", ":- carrying(r3,_)."], "n_actions": 4}
+{"seed": 3039, "kind": "replan", "blocked": "load(r1,p1,depot)", "learnt": [":- carrying(r1,_)."], "n_actions": 16}
+{"seed": 3040, "kind": "replan", "blocked": "move(r1,b,a)", "learnt": [":- at(r1,a)."], "n_actions": 12}
+{"seed": 3041, "kind": "replan", "blocked": "load(r1,p1,depot)", "learnt": [":- carrying(r1,_)."], "n_actions": 16}
+{"seed": 3041, "kind": "replan", "blocked": "load(r2,p1,depot)", "learnt": [":- carrying(r1,_).", ":- carrying(r2,_)."], "n_actions": 16}
+{"seed": 3044, "kind": "replan", "blocked": "load(r2,p3,b)", "learnt": [":- carrying(r2,_)."], "n_actions": 12}
+{"seed": 3044, "kind": "replan", "blocked": "move(r3,b,c)", "learnt": [":- carrying(r2,_).", ":- at(r3,c)."], "n_actions": 13}
+{"seed": 3046, "kind": "replan", "blocked": "move(r1,c,d)", "learnt": [":- at(r1,d)."], "n_actions": 8}
+{"seed": 3048, "kind": "replan", "blocked": "load(r2,p1,d)", "learnt": [":- carrying(r2,_)."], "n_actions": 13}
+{"seed": 3048, "kind": "replan", "blocked": "move(r1,depot,d)", "learnt": [":- carrying(r2,_).", ":- at(r1,d)."], "n_actions": 12}
+{"seed": 3049, "kind": "replan", "blocked": "load(r1,p3,c)", "learnt": [":- carrying(r1,_)."], "n_actions": 12}
+{"seed": 3050, "kind": "replan", "blocked": "load(r1,p3,d)", "learnt": [":- carrying(r1,_)."], "n_actions": 15}
+{"seed": 3051, "kind": "replan", "blocked": "move(r3,a,c)", "learnt": [":- at(r3,c)."], "n_actions": 5}
+{"seed": 3052, "kind": "replan", "blocked": "move(r1,c,depot)", "learnt": [":- at(r1,depot)."], "n_actions": 14}
+{"seed": 3052, "kind": "replan", "blocked": "load(r2,p4,b)", "learnt": [":- at(r1,depot).", ":- carrying(r2,_)."], "n_actions": 15}
+{"seed": 3055, "kind": "replan", "blocked": "load(r2,p4,b)", "learnt": [":- carrying(r2,_)."], "n_actions": 14}
+{"seed": 3055, "kind": "replan", "blocked": "load(r1,p2,c)", "learnt": [":- carrying(r2,_).", ":- carrying(r1,_)."], "n_actions": 8}
+{"seed": 3056, "kind": "replan", "blocked": "load(r1,p3,depot)", "learnt": [":- carrying(r1,_)."], "n_actions": 14}
+{"seed": 3057, "kind": "replan", "blocked": "load(r2,p2,depot)", "learnt": [":- carrying(r2,_)."], "n_actions": 12}
+{"seed": 3057, "kind": "replan", "blocked": "load(r3,p3,b)", "learnt": [":- carrying(r2,_).", ":- carrying(r3,_)."], "n_actions": 12}
+{"seed": 3059, "kind": "replan", "blocked": "load(r1,p3,a)", "learnt": [":- carrying(r1,_)."], "n_actions": 13}
+{"seed": 3059, "kind": "replan", "blocked": "load(r2,p1,b)", "learnt": [":- carrying(r1,_).", ":- carrying(r2,_)."], "n_actions": 14}
+{"seed": 3060, "kind": "replan", "blocked": "move(r2,d,a)", "learnt": [":- at(r2,a)."], "n_actions": 15}
+{"seed": 3060, "kind": "replan", "blocked": "load(r1,p3,d)", "learnt": [":- at(r2,a).", ":- carrying(r1,_)."], "n_actions": 11}
+{"seed": 3061, "kind": "replan", "blocked": "load(r3,p4,depot)", "learnt": [":- carrying(r3,_)."], "n_actions": 15}
+{"seed": 3062, "kind": "replan", "blocked": "move(r2,d,a)", "learnt": [":- at(r2,a)."], "n_actions": 12}
+{"seed": 3063, "kind": "replan", "blocked": "load(r2,p2,depot)", "learnt": [":- carrying(r2,_)."], "n_actions": 14}
+{"seed": 3064, "kind": "replan", "blocked": "move(r2,c,a)", "learnt": [":- at(r2,a)."], "n_actions": 14}
+{"seed": 3064, "kind": "replan", "blocked": "load(r1,p2,depot)", "learnt": [":- at(r2,a).", ":- carrying(r1,_)."], "n_actions": 14}
+{"seed": 3065, "kind": "replan", "blocked": "load(r2,p4,a)", "learnt": [":- carrying(r2,_)."], "n_actions": 14}
+{"seed": 3066, "kind": "replan", "blocked": "load(r1,p3,b)", "learnt": [":- carrying(r1,_)."], "n_actions": 13}
+{"seed": 3066, "kind": "replan", "blocked": "move(r2,c,b)", "learnt": [":- carrying(r1,_).", ":- at(r2,b)."], "n_actions": 4}
+{"seed": 3068, "kind": "replan", "blocked": "move(r1,depot,b)", "learnt": [":- at(r1,b)."], "n_actions": 12}
+{"seed": 3070, "kind": "replan", "blocked": "load(r2,p1,depot)", "learnt": [":- carrying(r2,_)."], "n_actions": 15}
+{"seed": 3070, "kind": "replan", "blocked": "move(r1,a,c)", "learnt": [":- carrying(r2,_).", ":- at(r1,c)."], "n_actions": 5}
+{"seed": 3072, "kind": "replan", "blocked": "load(r1,p3,a)", "learnt": [":- carrying(r1,_)."], "n_actions": 15}
+{"seed": 3073, "kind": "replan", "blocked": "move(r3,depot,b)", "learnt": [":- at(r3,b)."], "n_actions": 16}
+{"seed": 3074, "kind": "replan", "blocked": "load(r1,p1,d)", "learnt": [":- carrying(r1,_)."], "n_actions": 8}
+{"seed": 3074, "kind": "replan", "blocked": "load(r2,p1,d)", "learnt": [":- carrying(r1,_).", ":- carrying(r2,_)."], "n_actions": 8}
+{"seed": 3077, "kind": "replan", "blocked": "load(r1,p1,a)", "learnt": [":- carrying(r1,_)."], "n_actions": 13}
+{"seed": 3079, "kind": "replan", "blocked": "load(r2,p1,b)", "learnt": [":- carrying(r2,_)."], "n_actions": 11}
+{"seed": 3079, "kind": "replan", "blocked": "load(r3,p4,a)", "learnt": [":- carrying(r2,_).", ":- carrying(r3,_)."], "n_actions": 11}
+{"seed": 3080, "kind": "replan", "blocked": "load(r3,p4,d)", "learnt": [":- carrying(r3,_)."], "n_actions": 11}
+{"seed": 3080, "kind": "replan", "blocked": "move(r1,c,d)", "learnt": [":- carrying(r3,_).", ":- at(r1,d)."], "n_actions": 8}
+{"seed": 3081, "kind": "replan", "blocked": "load(r3,p2,b)", "learnt": [":- carrying(r3,_)."], "n_actions": 8}
+{"seed": 3083, "kind": "replan", "blocked": "move(r1,a,b)", "learnt": [":- at(r1,b)."], "n_actions": 4}
+{"seed": 3084, "kind": "replan", "blocked": "move(r2,a,b)", "learnt": [":- at(r2,b)."], "n_actions": 12}
+{"seed": 3084, "kind": "replan", "blocked": "load(r3,p2,a)", "learnt": [":- at(r2,b).", ":- carrying(r3,_)."], "n_actions": 4}
+{"seed": 3085, "kind": "replan", "blocked": "load(r3,p4,depot)", "learnt": [":- carrying(r3,_)."], "n_actions": 15}
+{"seed": 3085, "kind": "replan", "blocked": "load(r1,p4,depot)", "learnt": [":- carrying(r3,_).", ":- carrying(r1,_)."], "n_actions": 15}
+{"seed": 3086, "kind": "replan", "blocked": "load(r2,p4,a)", "learnt": [":- carrying(r2,_)."], "n_actions": 14}
+{"seed": 3086, "kind": "replan", "blocked": "move(r3,depot,c)", "learnt": [":- carrying(r2,_).", ":- at(r3,c)."], "n_actions": 13}
+{"seed": 3087, "kind": "replan", "blocked": "load(r1,p2,depot)", "learnt": [":- carrying(r1,_)."], "n_actions": 16}
+{"seed": 3089, "kind": "replan", "blocked": "move(r1,depot,b)", "learnt": [":- at(r1,b)."], "n_actions": 15}
+{"seed": 3089, "kind": "replan", "blocked": "load(r2,p3,depot)", "learnt": [":- at(r1,b).", ":- carrying(r2,_)."], "n_actions": 16}
+{"seed": 3090, "kind": "replan", "blocked": "load(r2,p1,d)", "learnt": [":- carrying(r2,_)."], "n_actions": 14}
+{"seed": 3091, "kind": "replan", "blocked": "move(r1,depot,a)", "learnt": [":- at(r1,a)."], "n_actions": 4}
+{"seed": 3092, "kind": "replan", "blocked": "load(r2,p3,a)", "learnt": [":- carrying(r2,_)."], "n_actions": 13}
+{"seed": 3094, "kind": "replan", "blocked": "load(r1,p1,a)", "learnt": [":- carrying(r1,_)."], "n_actions": 16}
+{"seed": 3094, "kind": "replan", "blocked": "load(r2,p2,depot)", "learnt": [":- carrying(r1,_).", ":- carrying(r2,_)."], "n_actions": 16}
+{"seed": 3095, "kind": "replan", "blocked": "load(r1,p2,a)", "learnt": [":- carrying(r1,_)."], "n_actions": 14}
+{"seed": 3096, "kind": "replan", "blocked": "move(r1,a,depot)", "learnt": [":- at(r1,depot)."], "n_actions": 14}
+{"seed": 3096, "kind": "replan", "blocked": "load(r2,p4,d)", "learnt": [":- at(r1,depot).", ":- carrying(r2,_)."], "n_actions": 15}
+{"seed": 3098, "kind": "replan", "blocked": "move(r2,b,c)", "learnt": [":- at(r2,c)."], "n_actions": 13}
+{"seed": 3098, "kind": "replan", "blocked": "move(r1,d,b)", "learnt": [":- at(r2,c).", ":- at(r1,b)."], "n_actions": 9}
+{"seed": 3099, "kind": "replan", "blocked": "load(r2,p2,c)", "learnt": [":- carrying(r2,_)."], "n_actions": 14}
