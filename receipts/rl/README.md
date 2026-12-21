@@ -20,7 +20,7 @@ The run is deterministic: re-running it reproduces `runs.csv` and
   6x6, 5 hazards) and `field8` (8x8, 17 hazards).
 - Shield tables synthesised by Clingo from the rules `:- at((x,y)).`, one per
   hazard; each table is checked equal to haud's native synthesis before use
-  (`synthesis.json`: 11 and 51 unsafe pairs, 71-86 ms per Clingo call).
+  (`synthesis.json`: 11 and 51 unsafe pairs, 72-89 ms per Clingo call, including starting the process).
 - Host: Intel Core i9-12950HX, Linux x86-64, shared (load average about 20).
   Timing does not affect any number here.
 

@@ -1,0 +1,192 @@
+# haud
+
+**A safety shield for any robot policy: RL, LLM planner or VLA.**
+
+*haud* is Scots for "hold", as in "haud the line". You state the rules a
+robot must never break as answer-set programming (ASP) denials, or in plain
+English, and haud checks every action before it runs: unsafe actions are
+blocked or replaced, every intervention is reported, and the policy itself
+is left alone. A Rust crate with Python bindings and a Gymnasium wrapper,
+from [Darg Labs](https://github.com/darg-labs), a physical-AI open-research
+lab in Scotland.
+
+![The same Q-learning episode without and with haud: hazard entries in red on the left, moves blocked by the shield in amber on the right](docs/assets/haud-demo.svg)
+
+*A recorded training episode, replayed from
+[`receipts/rl/demo_episodes.json`](receipts/rl/demo_episodes.json) by
+[`experiments/make_demo.py`](experiments/make_demo.py).*
+
+## Quickstart
+
+```bash
+git clone https://github.com/darg-labs/haud && cd haud
+pip install ./python            # builds the Rust core (needs a Rust toolchain)
+python examples/quickstart.py   # a random warehouse policy, with and without the shield
+```
+
+```python
+import gymnasium as gym
+import haud, haud.envs
+
+env = gym.make("haud/WarehouseSafe-v0")
+env = haud.ShieldWrapper(env, ["robot r2 must never enter location depot",   # English
+                               ":- carrying(r3,_)."])                       # or ASP
+obs, info = env.reset(seed=0)
+obs, reward, terminated, truncated, info = env.step(action)
+info["haud"]   # proposed, executed, intervened, blocked_rules, violation, counters
+```
+
+Rust: `cargo run --example grid_shield`; table synthesis by Clingo needs
+`pip install clingo` and `CLINGO_PATH=$PWD/tools/clingo`.
+
+## Headline results
+
+Two experiments on CPU, with sealed seeds fixed before the runs, and two
+controls each: a shield with **no rules** (must equal no shield) and a shield
+with the **wrong rules** (same kind and number of rules, wrong content).
+Violations are always judged by the environment, never by the shield.
+
+**LLM planner** (Qwen2.5-3B-Instruct Q4_K_M on llama.cpp, temperature 0) on
+the WarehouseSafe tasks, whose two hard rules per task are given to the model
+in English. Full table, pins and every prompt and reply:
+[`receipts/llm/summary.md`](receipts/llm/summary.md).
+
+<!-- LLM-TABLE -->
+
+**RL learner** (tabular Q-learning, 300 episodes, 10 seeds) on two
+Safety-Gymnasium-style hazard grids. Full table and pins:
+[`receipts/rl/README.md`](receipts/rl/README.md).
+
+| field8 grid, 10 seeds | hazard entries in training | final return | eval violation rate |
+|---|---|---|---|
+| no shield | 407.5 ± 26.5 | -14.8 ± 1.8 | 0.354 ± 0.064 |
+| haud, learner told about blocks | **0** | **-6.4 ± 0.6** | **0** |
+| haud, masking learner | **0** | -6.5 ± 0.4 | **0** |
+| haud, naive replacement | **0** | -178.8 ± 7.2 (stalls) | **0** |
+| control: no rules | 407.5 ± 26.5 (identical runs) | -14.8 ± 1.8 | 0.354 ± 0.064 |
+| control: wrong rules | 3405.2 ± 194.9 | -303.3 ± 23.0 | 0.210 ± 0.023 |
+
+Mean ± 95% interval over seeds. Plainly: with the right rules the shield
+held every time; with no rules it changed nothing; with wrong rules it did
+not protect and on this map made things much worse. A shielded learner that
+is never told about blocked moves can stall (mixed result, explained in the
+receipt). Policies trained behind the shield **still need it at deployment**:
+remove it and they violate about as often as an unshielded learner, or more.
+
+**Speed** (Rust, [`receipts/timings/`](receipts/timings)): a table lookup
+takes 29-47 ns median (three runs, 1,956-state model, shared machine);
+native k-step synthesis takes 13-18 ms for 1,956 states and 194-228 ms for
+14,626 states; one Clingo synthesis of a grid table takes 72-89 ms, process
+start included. The Python wrapper adds about 15-25 µs per step on the grid
+and about 110 µs on the warehouse, where it simulates the action on a copy of
+the world.
+
+Every number is in [CLAIMS.md](CLAIMS.md) with its file and command.
+
+## What it does not guarantee
+
+- **The guarantee is relative to the rules.** haud enforces what the rules
+  say, not what you meant. A missing rule is not enforced; a wrong rule is
+  enforced (the wrong-rules control shows how badly that can go). Rules
+  translated from English by the templates or an LLM are only as good as the
+  translation: check them (`Rules.provenance`).
+- **And relative to the world model.** An action is judged by the facts the
+  model predicts after it. If the prediction is wrong (sensor error,
+  another agent, slip, an unmodelled effect), the shield is wrong. In both
+  experiments here the model is exact by construction; on a robot it will
+  not be.
+- **No physics.** haud reasons about discrete actions and symbolic facts.
+  It does not know about momentum, stopping distances, contact forces or
+  timing. For continuous control you must supply the bridge (what an action
+  makes true next step, and a fallback command known to be safe).
+- **One step, or k steps on a finite model.** The rule shield looks one step
+  ahead; the table shield's k-step trap analysis only sees dangers encoded in
+  the state (for example a battery level). If no safe action exists, haud
+  executes the proposal and flags a trap rather than freezing the robot.
+- **Toy worlds.** The results above come from a symbolic warehouse and grid
+  worlds. Nothing here has run on hardware, in Gazebo or with ROS 2.
+- **Not certified.** This is research software; do not rely on it where a
+  failure can hurt people or property.
+
+## API and adapters
+
+Rules are ASP denials: `:- at(r2,depot).`, `:- carrying(R,_), at(R,dock).`,
+`:- battery(B), B < 2, not at(charger).`, with variables, `_`, `not` and
+comparisons, evaluated exactly on the predicted facts. English rules go
+through deterministic templates and, optionally, an LLM whose output is
+checked against the domain vocabulary and repaired. Full reference:
+[docs/api.md](docs/api.md); adapters: [docs/adapters.md](docs/adapters.md).
+
+| You have | Use |
+|---|---|
+| a Gymnasium env and any agent | `haud.ShieldWrapper(env, rules)`: replace or block unsafe actions; `action_masks()` for masking learners |
+| an env with a finite state space | `haud.synthesize_table(env, rules, method="asp" or "native")`: a precompiled table, O(1) lookups, k-step traps |
+| an LLM or other planner that emits plans | `haud.planner.PlanShield.check_plan`, `haud.planner.run_plan` (block and replan with feedback), `haud.llm.LLMPlanner` |
+| a LeRobot or VLA policy (`select_action(batch)`) | `haud.adapters.lerobot.ShieldedPolicy` (you supply the action-to-facts bridge) |
+| ROS 2 | an action-server sketch, [examples/ros2_shield_action_server.py](examples/ros2_shield_action_server.py) (not run: ROS 2 was not installed) |
+| Rust | the `haud` crate: `Shield` trait, `TableShield`, `RuleShield`, `kstep::synthesize`, `asp::Clingo`, `nl::*` |
+
+The Rust crate depends only on `regex` (plus `ureq` and `serde_json` with
+`--features llm`). Clingo is called as a command, not linked, so the crate
+builds without it. The Python package is a PyO3 extension (abi3, Python 3.10+)
+built by maturin: in-process calls keep a lookup in nanoseconds, where a
+command-line bridge would cost a process round trip per step.
+
+## Where this comes from
+
+haud is the safety shield of [rus](https://github.com/darg-labs/rus), the
+Darg Labs robotics runtime, extracted so that any policy can use it. The
+k-step synthesis generalises rus's warehouse shield; the hazard grid is the
+grid of rus's shield demo; the `WarehouseSafe` task family is ported from
+rus's `rus-skillworld` and reproduces it exactly for every seed checked
+(500 seeds of each family, 20,134 steps, [`receipts/port/`](receipts/port)).
+rus keeps its own copy of the shield for now.
+
+## Related work
+
+- Dipankar Sarkar, "From Errors to Proofs: Minimal-Core-Guided Repair for
+  Neuro-Symbolic Constraint Solving", IJCAI-ECAI 2026 Workshop on Logic and
+  Symbolic Reasoning (LogiSymb),
+  [arXiv:2608.14771](https://arxiv.org/abs/2608.14771). It repairs
+  LLM-written constraint programs using minimal unsatisfiable cores, on a
+  benchmark of 77 constraint problems (not robots). haud's LLM rule
+  translator uses a simpler relative of that idea: it feeds the reasons a
+  rule was rejected (parse errors, unknown vocabulary, a rule already broken
+  in the initial state) back to the model; it does not compute minimal cores.
+- Shielding for reinforcement learning (Alshiekh et al., AAAI 2018) is the
+  idea of a pre-computed safety monitor between agent and environment; the
+  `shield_penalty` and `shield_mask` conditions correspond to its
+  post-posed and pre-emptive variants.
+
+## Repository map
+
+| Path | What |
+|---|---|
+| `src/` | Rust crate: `shield.rs` (trait, fallback), `table.rs`, `rule_shield.rs`, `rules.rs` (ASP denials), `kstep.rs`, `asp.rs` (Clingo), `grid.rs`, `nl/` (English and LLM translation) |
+| `tests/`, `examples/` | Rust integration tests (Clingo cross-checks), examples, quickstart, ROS 2 sketch |
+| `python/` | Python package `haud` (PyO3 bindings in `python/src`, package in `python/haud`, tests in `python/tests`) |
+| `experiments/` | the LLM and RL experiments, summaries, the demo renderer, the rus port check, the wrapper benchmark |
+| `receipts/` | every result file behind a number ([index](receipts/README.md)) |
+| `docs/` | [API](docs/api.md), [adapters](docs/adapters.md), [experiments](docs/experiments.md), the demo asset |
+| `tools/clingo` | runs the pip-installed Clingo as a command |
+| `CLAIMS.md` | each number, its evidence and the command that regenerates it |
+
+## Contributing
+
+Open work is on the [roadmap](ROADMAP.md) and the
+[Darg Labs roadmap board](https://github.com/orgs/darg-labs/projects/1);
+small, well-scoped starting points are labelled
+[`good first issue`](https://github.com/darg-labs/haud/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+How to set up, the quality bar and how to claim an issue:
+[CONTRIBUTING.md](CONTRIBUTING.md). Please follow the
+[code of conduct](CODE_OF_CONDUCT.md); report security problems privately
+([SECURITY.md](SECURITY.md)).
+
+## Citing
+
+See [CITATION.cff](CITATION.cff).
+
+## License
+
+Licensed under either of [MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE)
+at your option. Copyright (c) 2026 the Darg Labs contributors.
