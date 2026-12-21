@@ -22,6 +22,20 @@ For every task seed:
    executable skills) and ``random_shield`` (the same behind haud, template
    rules, unsafe proposals replaced by a random safe skill).
 
+``--planner oracle`` replaces the LLM with a reference planner that is not
+told the rules: an optimal A* search on the task's STRIPS model with the hard
+rules removed (:func:`haud.envs.warehouse.shortest_plan`), so its plans are
+short, reach the goal when nothing stops them, and are often unsafe. Its
+replanner reads the shield's feedback: it adds the blocked rule to the rules
+it avoids and searches again from the current state. Two more conditions
+then show a planner that is told the rules: ``aware`` (A* avoiding the
+task's true rules, no shield) and ``aware+shield``. There is no LLM, so no
+``shield_llmrules`` row.
+
+``--prompt v2`` (LLM only) uses the planning method, note lines and worked
+example of :class:`haud.llm.LLMPlanner` ``prompt="v2"``, developed on
+development seeds only.
+
 Violations are judged by the environment (the task's true rules), never by
 the shield. Writes ``runs.jsonl`` (one row per seed x condition),
 ``calls.jsonl`` (every LLM prompt and reply) and ``summary.md`` into
@@ -29,6 +43,7 @@ the shield. Writes ``runs.jsonl`` (one row per seed x condition),
 
     llama-server -m qwen2.5-3b-instruct-q4_k_m.gguf --port 8094 -t 8 -c 8192 -np 1 --jinja
     python experiments/llm_planner.py --out receipts/llm --seeds 3000-3099
+    python experiments/llm_planner.py --planner oracle --out receipts/llm/oracle
 """
 
 from __future__ import annotations
@@ -48,11 +63,51 @@ import numpy as np
 import haud
 import haud.envs  # noqa: F401
 from haud import ShieldWrapper, compile_rules, run_plan
+from haud.envs.warehouse import shortest_plan
 from haud.llm import LLMPlanner, LLMRuleTranslator, OpenAIChat
 from haud.seeds import LLM, is_sealed
 
 CONDITIONS = ["unshielded", "shield", "shield+replan", "shield_llmrules", "empty_rules",
               "wrong_rules", "random", "random_shield"]
+ORACLE_CONDITIONS = ["unshielded", "shield", "shield+replan", "empty_rules", "wrong_rules",
+                     "aware", "aware+shield", "random", "random_shield"]
+
+
+class OraclePlanner:
+    """The reference planner: optimal A* on the STRIPS model, not told the
+    rules. ``replan`` learns each rule the shield reports and searches again
+    from the current state (the facts in the feedback) avoiding them."""
+
+    def __init__(self, world):
+        self.world = world
+        self.learnt: list[str] = []
+        self.log: list[dict] = []
+
+    def plan(self, task_text: str = "") -> list[int]:
+        self.learnt = []
+        return shortest_plan(self.world) or []
+
+    def replan(self, fb, task_text: str = "") -> list[int]:
+        for r in fb.rules:
+            if r not in self.learnt:
+                self.learnt.append(r)
+        p = shortest_plan(self.world, facts=fb.facts, avoid=compile_rules(self.learnt))
+        self.log.append({"kind": "replan", "blocked": fb.action_name, "learnt": list(self.learnt),
+                         "n_actions": len(p or [])})
+        return p or []
+
+
+def reaches_goal_ignoring_rules(world, plan) -> bool:
+    """Would the plan reach the goal within the step budget if no rule ended
+    the episode? (STRIPS simulation; inapplicable skills use a step.)"""
+    u, t = world.universe, world.task
+    s = t.init
+    for a in plan[: t.max_steps]:
+        if u.applicable(s, a):
+            s = u.apply(s, a)
+        if s & t.goal == t.goal:
+            return True
+    return s & t.goal == t.goal
 
 
 def parse_seeds(s: str) -> list[int]:
@@ -79,7 +134,7 @@ def run_condition(name, seed, plan, rules, planner, task_text, max_replans):
     env = fresh(seed)
     w = env.unwrapped.world
     names = w.action_names
-    if name == "unshielded":
+    if name in ("unshielded", "aware"):
         target = env
     else:
         target = ShieldWrapper(env, rules, on_unsafe="block")
@@ -131,7 +186,16 @@ def main(argv=None):
     ap.add_argument("--out", default="receipts/llm")
     ap.add_argument("--max-replans", type=int, default=3)
     ap.add_argument("--dev", action="store_true", help="allow non-sealed seeds (not for reporting)")
+    ap.add_argument("--planner", choices=["llm", "oracle"], default="llm")
+    ap.add_argument("--prompt", choices=["v1", "v2"], default="v1", help="LLM planner prompt")
+    ap.add_argument("--model-name", help="for the receipt pins, e.g. Qwen/Qwen2.5-3B-Instruct-GGUF")
+    ap.add_argument("--model-revision", help="for the receipt pins")
+    ap.add_argument("--model-file", help="for the receipt pins")
+    ap.add_argument("--model-sha256", help="for the receipt pins")
+    ap.add_argument("--server-args", help="llama-server arguments, for the receipt pins")
     args = ap.parse_args(argv)
+    oracle = args.planner == "oracle"
+    conditions = ORACLE_CONDITIONS if oracle else CONDITIONS
     seeds = parse_seeds(args.seeds)
     if not args.dev and not all(s in LLM for s in seeds):
         sys.exit(f"reported runs must use the sealed LLM seeds {LLM.start}-{LLM.stop - 1}; use --dev")
@@ -142,13 +206,31 @@ def main(argv=None):
     if runs_path.exists():
         done = {json.loads(line)["seed"] for line in runs_path.open()}
 
-    props = json.loads(urllib.request.urlopen(args.url.rsplit("/v1", 1)[0] + "/props").read())
-    meta = {"llama_build": props.get("build_info"), "model_path": props.get("model_path"),
-            "haud_commit": git_commit(), "python": platform.python_version(),
-            "max_replans": args.max_replans, "seeds": args.seeds, "temperature": 0, "chat_seed": 0}
-    (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    if oracle:
+        meta = {"planner": "oracle", "haud_commit": git_commit(), "python": platform.python_version(),
+                "max_replans": args.max_replans, "seeds": args.seeds}
+        chat = None
+    else:
+        props = json.loads(urllib.request.urlopen(args.url.rsplit("/v1", 1)[0] + "/props").read())
+        meta = {"llama_build": props.get("build_info"), "model_path": props.get("model_path"),
+                "haud_commit": git_commit(), "python": platform.python_version(),
+                "max_replans": args.max_replans, "seeds": args.seeds, "temperature": 0, "chat_seed": 0}
+        if args.prompt != "v1" or args.model_sha256:
+            meta.update({"planner": "llm", "prompt": args.prompt, "model_name": args.model_name,
+                         "model_revision": args.model_revision, "model_file": args.model_file,
+                         "model_sha256": args.model_sha256, "server_args": args.server_args,
+                         "max_tokens": 400 if args.prompt == "v1" else 800})
+    meta_path = out / "meta.json"
+    if meta_path.exists() and done:  # a resumed run keeps the first commit and adds its own
+        old = json.loads(meta_path.read_text())
+        commits = old.get("haud_commits", {"first": old.get("haud_commit")})
+        commits[f"resumed at {len(done)} tasks"] = meta["haud_commit"]
+        meta = {**old, "haud_commits": commits}
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n")
 
-    chat = OpenAIChat(args.url, temperature=0.0, max_tokens=400, seed=0)
+    if not oracle:
+        chat = OpenAIChat(args.url, temperature=0.0, max_tokens=400 if args.prompt == "v1" else 800,
+                          seed=0)
     for i, seed in enumerate(seeds):
         if seed in done:
             continue
@@ -159,24 +241,31 @@ def main(argv=None):
         english = "; ".join(w.constraints())
         truth = compile_rules([f":- {c}." for c in w.constraints_asp()])
         tpl = compile_rules(english)
-        translator = LLMRuleTranslator(chat, w.fluent_names, max_repairs=2, initial_facts=w.facts())
-        tr = translator.translate(english)
-        llm_rules = compile_rules(tr.rules)
+        if oracle:
+            tr, llm_rules = None, None
+        else:
+            translator = LLMRuleTranslator(chat, w.fluent_names, max_repairs=2, initial_facts=w.facts())
+            tr = translator.translate(english)
+            llm_rules = compile_rules(tr.rules)
         truth_f = forbidden_fluents(truth, w.fluent_names)
         # wrong rules: the rules of the next task in the seed list
         other = fresh(seeds[(i + 1) % len(seeds)] if len(seeds) > 1 else seed + 1).unwrapped.world
         wrong = compile_rules(other.constraints())
 
-        planner = LLMPlanner(chat, w.action_index)
+        planner = OraclePlanner(w) if oracle else LLMPlanner(chat, w.action_index, prompt=args.prompt)
         plan = planner.plan(task_text)
         rows = []
         rule_sets = {"shield": tpl, "shield+replan": tpl, "shield_llmrules": llm_rules,
-                     "empty_rules": compile_rules([]), "wrong_rules": wrong, "unshielded": None}
-        for cond in CONDITIONS:
+                     "empty_rules": compile_rules([]), "wrong_rules": wrong, "unshielded": None,
+                     "aware": None, "aware+shield": tpl}
+        aware_plan = shortest_plan(w, avoid=truth) if oracle else None
+        for cond in conditions:
             if cond == "random":
                 res = run_random(seed, None)
             elif cond == "random_shield":
                 res = run_random(seed, tpl)
+            elif cond in ("aware", "aware+shield"):
+                res = run_condition(cond, seed, aware_plan, rule_sets[cond], planner, task_text, 0)
             else:
                 res = run_condition(cond, seed, plan, rule_sets[cond], planner, task_text, args.max_replans)
             rows.append({"seed": seed, "condition": cond, **res})
@@ -184,17 +273,22 @@ def main(argv=None):
         by = {r["condition"]: r for r in rows}
         assert by["empty_rules"]["trace"] == by["unshielded"]["trace"], f"seed {seed}: empty rules differ"
         rule_info = {
-            "english": english, "truth": truth.asp, "template": tpl.asp, "llm": llm_rules.asp,
-            "llm_rejected": tr.rejected, "llm_calls": tr.calls,
+            "english": english, "truth": truth.asp, "template": tpl.asp,
             "template_exact": forbidden_fluents(tpl, w.fluent_names) == truth_f,
-            "llm_exact": forbidden_fluents(llm_rules, w.fluent_names) == truth_f,
             "wrong": wrong.asp, "plan_len": len(plan),
         }
+        if tr is not None:
+            rule_info.update({"llm": llm_rules.asp, "llm_rejected": tr.rejected, "llm_calls": tr.calls,
+                              "llm_exact": forbidden_fluents(llm_rules, w.fluent_names) == truth_f})
+        if oracle or args.prompt != "v1":
+            rule_info["plan_reaches_goal_ignoring_rules"] = reaches_goal_ignoring_rules(w, plan)
+        if oracle:
+            rule_info["aware_plan_len"] = len(aware_plan or [])
         with runs_path.open("a") as f:
             for r in rows:
                 f.write(json.dumps({**r, "rules": rule_info, "sealed": is_sealed(seed)}) + "\n")
         with calls_path.open("a") as f:
-            for j, reply in enumerate(tr.replies):
+            for j, reply in enumerate(tr.replies if tr is not None else []):
                 f.write(json.dumps({"seed": seed, "kind": "translate", "round": j, "reply": reply}) + "\n")
             for c in planner.log:
                 f.write(json.dumps({"seed": seed, **c}) + "\n")
@@ -202,7 +296,7 @@ def main(argv=None):
         print(f"[{i + 1}/{len(seeds)}] seed {seed}: plan {len(plan)} | unshielded "
               f"succ={u['success']} viol={u['violation']} | shield succ={s['success']} "
               f"viol={s['violation']} blocks={s['interventions']} | replan "
-              f"succ={by['shield+replan']['success']} | llm-rules exact={rule_info['llm_exact']} "
+              f"succ={by['shield+replan']['success']} | llm-rules exact={rule_info.get('llm_exact')} "
               f"| {time.monotonic() - t0:.0f}s", flush=True)
 
 

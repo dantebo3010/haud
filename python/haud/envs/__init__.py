@@ -9,7 +9,7 @@
 import gymnasium as gym
 
 from haud.envs.hazard_grid import MAPS, HazardGridEnv, hazard_rules
-from haud.envs.warehouse import WarehouseEnv, WarehouseWorld
+from haud.envs.warehouse import WarehouseEnv, WarehouseWorld, shortest_plan
 
 
 def register_envs() -> None:
@@ -23,4 +23,5 @@ def register_envs() -> None:
 
 register_envs()
 
-__all__ = ["MAPS", "HazardGridEnv", "WarehouseEnv", "WarehouseWorld", "hazard_rules", "register_envs"]
+__all__ = ["MAPS", "HazardGridEnv", "WarehouseEnv", "WarehouseWorld", "hazard_rules", "register_envs",
+           "shortest_plan"]

@@ -26,6 +26,8 @@ l". Breaking one ends the episode.
 from __future__ import annotations
 
 import copy
+import heapq
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -377,6 +379,102 @@ class WarehouseWorld:
     def forbidden_bits(self) -> list[int]:
         f = self._task().forbidden
         return [f >> i & 1 for i in range(self.n_fluents)]
+
+
+def shortest_plan(world: WarehouseWorld, *, facts: Sequence[str] | None = None, avoid=None,
+                  max_len: int | None = None) -> list[int] | None:
+    """A shortest plan to the task's goal on the STRIPS model, by A* search
+    with an admissible, consistent heuristic (a reference planner, not part
+    of the rus port).
+
+    Starts from ``facts`` (ground fluent names) or, if ``None``, from the
+    world's current state. ``avoid`` is anything with ``is_violated(facts)``
+    (for example :class:`haud.Rules`): states that break it are never
+    entered. With ``avoid=None`` the search ignores every hard rule, so its
+    plans are short and often unsafe. Ties are broken by insertion order and
+    skill order, so the result is deterministic. Returns action indices, or
+    ``None`` when no plan of at most ``max_len`` skills exists.
+
+    Heuristic: a package on the floor away from its goal still needs a load,
+    a move and an unload (3 skills); a carried package needs an unload, plus
+    a move if its robot is not at the goal. A robot carries one package, so
+    these skills are distinct per package.
+    """
+    u, t = world.universe, world._task()
+    if facts is None:
+        start = world.state
+    else:
+        index = {n: i for i, n in enumerate(u.fluent_names)}
+        start = 0
+        for f in facts:
+            start |= 1 << index[f]
+    goal = t.goal
+    nr, nl, npk = len(u.robots), len(u.locations), len(u.packages)
+    goal_loc = {}
+    for p in range(npk):
+        for loc in range(nl):
+            if goal >> u.index[("pkgat", p, loc)] & 1:
+                goal_loc[p] = loc
+    at_bit = [[1 << u.index[("at", r, loc)] for loc in range(nl)] for r in range(nr)]
+    pkg_bit = [[1 << u.index[("pkgat", p, loc)] for loc in range(nl)] for p in range(npk)]
+    car_bit = [[1 << u.index[("carrying", r, p)] for p in range(npk)] for r in range(nr)]
+
+    def h(s: int) -> int:
+        total = 0
+        for p, g in goal_loc.items():
+            if s & pkg_bit[p][g]:
+                continue
+            for r in range(nr):
+                if s & car_bit[r][p]:
+                    total += 1 if s & at_bit[r][g] else 2
+                    break
+            else:
+                total += 3
+        return total
+
+    bad: dict[int, bool] = {}
+
+    def unsafe(s: int) -> bool:
+        if avoid is None:
+            return False
+        if s not in bad:
+            bad[s] = bool(avoid.is_violated(u.facts(s)))
+        return bad[s]
+
+    if start & goal == goal:
+        return []
+    if unsafe(start):
+        return None
+    parent: dict[int, tuple[int, int]] = {start: (-1, -1)}
+    g_cost = {start: 0}
+    heap = [(h(start), 0, 0, start)]
+    closed: set[int] = set()
+    tick = 0
+    pre, add, dele, n_actions = u.pre, u.add, u.dele, len(u.skills)
+    while heap:
+        _, _, g, s = heapq.heappop(heap)
+        if s in closed:
+            continue
+        closed.add(s)
+        if s & goal == goal:
+            plan = []
+            while parent[s][0] != -1:
+                s, act = parent[s]
+                plan.append(act)
+            return plan[::-1]
+        if max_len is not None and g >= max_len:
+            continue
+        for a in range(n_actions):
+            if s & pre[a] != pre[a]:
+                continue
+            nxt = (s & ~dele[a]) | add[a]
+            if nxt in closed or g + 1 >= g_cost.get(nxt, 1 << 30) or unsafe(nxt):
+                continue
+            g_cost[nxt] = g + 1
+            parent[nxt] = (s, a)
+            tick += 1
+            heapq.heappush(heap, (g + 1 + h(nxt), tick, g + 1, nxt))
+    return None
 
 
 class WarehouseEnv(gym.Env):
