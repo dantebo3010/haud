@@ -47,18 +47,18 @@ jobs:
         run: cargo run --example grid_shield
 
   msrv:
-    name: MSRV (1.80)
+    name: MSRV (1.88)
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@master
         with:
-          toolchain: "1.80"
+          toolchain: "1.88"
       - uses: Swatinem/rust-cache@v2
         with:
           key: msrv
-      - name: cargo build -p haud --all-features
-        run: cargo build -p haud --all-features
+      - name: cargo build --workspace --all-features
+        run: cargo build --workspace --all-features
 
   python:
     name: Python ${{ matrix.python }}
