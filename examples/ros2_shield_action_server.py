@@ -2,7 +2,7 @@
 
 ROS 2 was not installed where this was written, so this file has never been
 executed and is not imported by the tests. It shows the shape of the
-integration; see docs/adapters.md and the open "ROS 2 adapter" issue.
+integration; see docs/adapters.md and https://github.com/darg-labs/haud/issues/3.
 
 The pattern: robots expose skills as actions (for example a Nav2
 ``NavigateToPose`` per robot, or a custom ``ExecuteSkill`` action). A

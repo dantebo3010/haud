@@ -54,7 +54,7 @@ You provide `to_facts(batch, action)` (what the commanded action would make
 true: zones, speeds, contacts) and `fallback(batch, action)` (a command you
 know is safe: hold, zero velocity). haud does no physics: the guarantee is
 exactly as good as `to_facts`. Tested with a stub policy only; a real
-LeRobot integration is an open issue.
+LeRobot integration is [#1](https://github.com/darg-labs/haud/issues/1).
 
 ## ROS 2
 
@@ -64,7 +64,7 @@ written). The pattern: a node exposes `/haud/execute_skill`, keeps the
 current facts from a topic, predicts the facts after a requested skill with
 the planner's own domain model, rejects goals that break a rule (logging the
 rule) and forwards the rest to the real skill server. Testing it on a real
-install is an open issue.
+install is [#3](https://github.com/darg-labs/haud/issues/3).
 
 ## Safety-Gymnasium
 
@@ -74,4 +74,4 @@ source. Its tasks are continuous control; haud's shields judge discrete
 actions through facts, so shielding them needs a discretisation or a
 continuous one-step model, which haud does not have yet. The RL experiment
 therefore uses a Safety-Gymnasium-style discrete hazard grid (separate cost
-signal, hazards as rules). A Safety-Gymnasium row is an open issue.
+signal, hazards as rules). A Safety-Gymnasium row is [#4](https://github.com/darg-labs/haud/issues/4).

@@ -83,6 +83,31 @@ the world.
 
 Every number is in [CLAIMS.md](CLAIMS.md) with its file and command.
 
+## What doesn't work yet
+
+- **VLA and LeRobot policies**: the adapter is tested against a stub policy
+  only; no real LeRobot or VLA policy has run behind haud
+  ([#1](https://github.com/darg-labs/haud/issues/1),
+  [#2](https://github.com/darg-labs/haud/issues/2)).
+- **ROS 2**: the action server is a sketch that has never run
+  ([#3](https://github.com/darg-labs/haud/issues/3)).
+- **Continuous actions** have no built-in shield; you supply the fallback
+  ([#5](https://github.com/darg-labs/haud/issues/5)). Safety-Gymnasium
+  itself is therefore not benchmarked yet
+  ([#4](https://github.com/darg-labs/haud/issues/4)).
+- **The success cost of shielding an LLM planner** is hard to read because
+  the 3B planner rarely completes a task with or without the shield
+  ([#6](https://github.com/darg-labs/haud/issues/6)).
+- **Translation accuracy** is measured only on the task generator's own
+  phrasing, which the templates were written for
+  ([#7](https://github.com/darg-labs/haud/issues/7)).
+- **Learners behind a silent replacing shield** can stall
+  ([#12](https://github.com/darg-labs/haud/issues/12)), and shielded learners
+  depend on the shield at deployment
+  ([#13](https://github.com/darg-labs/haud/issues/13)).
+- **Packaging**: install from source only; nothing is on PyPI or crates.io
+  ([#16](https://github.com/darg-labs/haud/issues/16)).
+
 ## What it does not guarantee
 
 - **The guarantee is relative to the rules.** haud enforces what the rules
