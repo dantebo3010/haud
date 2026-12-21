@@ -193,7 +193,11 @@ def main(argv=None):
     ap.add_argument("--model-file", help="for the receipt pins")
     ap.add_argument("--model-sha256", help="for the receipt pins")
     ap.add_argument("--server-args", help="llama-server arguments, for the receipt pins")
+    ap.add_argument("--shard", default="0/1",
+                    help="k/n: run only the seeds at positions k, k+n, ... of --seeds (to use several "
+                         "server slots at once; merge the shards' runs.jsonl and calls.jsonl by seed)")
     args = ap.parse_args(argv)
+    shard_k, shard_n = (int(x) for x in args.shard.split("/"))
     oracle = args.planner == "oracle"
     conditions = ORACLE_CONDITIONS if oracle else CONDITIONS
     seeds = parse_seeds(args.seeds)
@@ -215,6 +219,8 @@ def main(argv=None):
         meta = {"llama_build": props.get("build_info"), "model_path": props.get("model_path"),
                 "haud_commit": git_commit(), "python": platform.python_version(),
                 "max_replans": args.max_replans, "seeds": args.seeds, "temperature": 0, "chat_seed": 0}
+        if args.shard != "0/1":
+            meta["shard"] = args.shard
         if args.prompt != "v1" or args.model_sha256:
             meta.update({"planner": "llm", "prompt": args.prompt, "model_name": args.model_name,
                          "model_revision": args.model_revision, "model_file": args.model_file,
@@ -232,7 +238,7 @@ def main(argv=None):
         chat = OpenAIChat(args.url, temperature=0.0, max_tokens=400 if args.prompt == "v1" else 800,
                           seed=0)
     for i, seed in enumerate(seeds):
-        if seed in done:
+        if seed in done or i % shard_n != shard_k:
             continue
         t0 = time.monotonic()
         env = fresh(seed)
