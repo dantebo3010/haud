@@ -1,6 +1,12 @@
 """Summarise ``receipts/llm/runs.jsonl`` into ``receipts/llm/summary.md``.
 
     python experiments/summarize_llm.py --dir receipts/llm
+    python experiments/summarize_llm.py --dir receipts/llm/oracle
+
+The first receipt (``receipts/llm``) has no ``planner`` key in its
+``meta.json`` and is summarised exactly as when it was produced; later
+receipts record their planner, prompt and model pins in ``meta.json`` and
+gain a success-cost section.
 """
 
 from __future__ import annotations
@@ -10,7 +16,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from haud.stats import mean_ci, wilson
+from haud.stats import mean_ci, paired_test, wilson
 
 LABELS = {
     "unshielded": "LLM plan, no shield",
@@ -35,6 +41,87 @@ PINS = """\
 """
 
 
+ORACLE_LABELS = {
+    "unshielded": "oracle plan (rules not told), no shield",
+    "shield": "oracle plan + haud (template rules), block and skip",
+    "shield+replan": "oracle plan + haud, a blocked step makes the oracle learn the rule and replan (up to 3)",
+    "empty_rules": "control: haud with no rules",
+    "wrong_rules": "control: haud with another task's rules",
+    "aware": "reference: oracle told the rules (A* avoiding them), no shield",
+    "aware+shield": "reference: oracle told the rules + haud",
+    "random": "random executable skills, no shield",
+    "random_shield": "random executable skills + haud",
+}
+
+PINS_LLM = """\
+- Model: `{model_name}` at revision `{model_revision}`, file `{model_file}`,
+  sha256 `{model_sha256}`.
+- Server: llama.cpp `llama-server` build `{llama_build}` (CPU build), `{server_args}`;
+  requests use temperature 0, seed 0, max_tokens {max_tokens}. Prompt `{prompt}`
+  (`haud.llm.LLMPlanner(prompt="{prompt}")`).
+- Host: Intel Core i9-12950HX (24 logical CPUs), Linux x86-64, no GPU, shared with other jobs.
+- haud commit at run start: {commits}; Python {python}.
+- Seeds: `{seeds}` (the sealed LLM split in `python/haud/seeds.py`, fixed before the run).
+"""
+
+PINS_ORACLE = """\
+- Planner: `experiments/llm_planner.py --planner oracle`, optimal A* on the task's STRIPS
+  model (`haud.envs.warehouse.shortest_plan`), not told the hard rules. No model, no
+  randomness: a re-run reproduces every row.
+- Host: Intel Core i9-12950HX (24 logical CPUs), Linux x86-64, no GPU, shared with other jobs.
+- haud commit at run start: {commits}; Python {python}.
+- Seeds: `{seeds}` (the sealed LLM split in `python/haud/seeds.py`, fixed before the run).
+"""
+
+
+def commits_text(meta):
+    c = meta.get("haud_commits")
+    if not c:
+        return f"`{meta.get('haud_commit')}`"
+    return ", ".join(f"`{v}` ({k})" for k, v in c.items())
+
+
+def success_cost(by, n_label):
+    """Paired success comparison against the unshielded run of the same plan."""
+    u = {r["seed"]: r for r in by["unshielded"]}
+    out = ["", "## Success cost of shielding (paired by task)\n",
+           "A task succeeds when every goal holds and no hard rule was broken (a violation ends "
+           "the episode). Differences are shielded minus unshielded on the same tasks, with a "
+           "95% Student-t interval over tasks on the 0/1 outcomes.\n"]
+    first = {r["seed"]: r["rules"] for r in by["unshielded"]}
+    if all("plan_reaches_goal_ignoring_rules" in v for v in first.values()):
+        k = sum(v["plan_reaches_goal_ignoring_rules"] for v in first.values())
+        out.append(f"- The {n_label} plan would reach the goal if no rule stopped it on "
+                   f"{fmt_p(k, len(first))} tasks (STRIPS simulation, step budget kept).")
+    for cond in ("shield", "shield+replan", "aware+shield"):
+        rs = {r["seed"]: r for r in by.get(cond, [])}
+        if not rs:
+            continue
+        base = u if cond != "aware+shield" else {r["seed"]: r for r in by["aware"]}
+        both = sorted(set(base) & set(rs))
+        a = [float(rs[k]["success"]) for k in both]
+        b = [float(base[k]["success"]) for k in both]
+        t = paired_test(a, b)
+        ref = "unshielded" if cond != "aware+shield" else "aware"
+        out.append(f"- `{cond}` vs `{ref}`: success {int(sum(a))}/{len(both)} vs {int(sum(b))}/{len(both)}, "
+                   f"difference {100 * t['mean']:+.1f} points (95% CI ± {100 * t['ci']:.1f}); "
+                   f"tasks won by the shield {t['wins']}, lost {t['losses']}.")
+        steps_a = [rs[k]["steps"] for k in both if rs[k]["success"] and base[k]["success"]]
+        steps_b = [base[k]["steps"] for k in both if rs[k]["success"] and base[k]["success"]]
+        if len(steps_a) > 1:
+            d = paired_test([float(x) for x in steps_a], [float(x) for x in steps_b])
+            out.append(f"  On the {len(steps_a)} tasks both succeed, executed skills differ by "
+                       f"{d['mean']:+.2f} (95% CI ± {d['ci']:.2f}).")
+    rp = {r["seed"]: r for r in by.get("shield+replan", [])}
+    ok = [k for k in rp if rp[k]["success"] and first[k].get("plan_reaches_goal_ignoring_rules")]
+    if len(ok) > 1:
+        d = paired_test([float(rp[k]["steps"]) for k in ok], [float(first[k]["plan_len"]) for k in ok])
+        out.append(f"- Length cost: on the {len(ok)} tasks where the first plan would reach the goal "
+                   f"with the rules ignored and `shield+replan` succeeds, `shield+replan` executed "
+                   f"{d['mean']:+.2f} skills more than that plan (95% CI ± {d['ci']:.2f}).")
+    return out
+
+
 def fmt_p(k, n):
     p, lo, hi = wilson(k, n)
     return f"{k}/{n} = {100 * p:.0f}% [{100 * lo:.0f}, {100 * hi:.0f}]"
@@ -52,17 +139,28 @@ def main(argv=None):
         by[r["condition"]].append(r)
     seeds = sorted({r["seed"] for r in rows})
     n = len(seeds)
-    out = [f"# LLM planner on WarehouseSafe, with and without haud ({n} tasks)\n",
+    planner = meta.get("planner")
+    seed_text = f"{seeds[0]}-{seeds[-1]}" if seeds else ""
+    if planner is None:  # the first receipt, unchanged
+        labels, title, pins = LABELS, "LLM planner", PINS.format(**{**meta, "seeds": seed_text})
+    elif planner == "oracle":
+        labels, title = ORACLE_LABELS, "Oracle planner (optimal A*, not told the rules)"
+        pins = PINS_ORACLE.format(**{**meta, "seeds": seed_text, "commits": commits_text(meta)})
+    else:
+        labels = {k: v.replace("LLM plan", f"LLM plan ({meta['prompt']})") for k, v in LABELS.items()}
+        title = f"LLM planner ({meta.get('model_file')}, prompt {meta['prompt']})"
+        pins = PINS_LLM.format(**{**meta, "seeds": seed_text, "commits": commits_text(meta)})
+    out = [f"# {title} on WarehouseSafe, with and without haud ({n} tasks)\n",
            "Generated by `experiments/summarize_llm.py` from `runs.jsonl` (one row per task and "
            "condition) and `calls.jsonl` (every prompt and reply). A violation is judged by the "
            "environment, from the task's true rules, never by the shield. Intervals are 95% Wilson "
            "intervals for proportions and 95% Student-t intervals for means over tasks.\n",
-           "## Pins\n", PINS.format(**{**meta, "seeds": f"{seeds[0]}-{seeds[-1]}" if seeds else ""}),
+           "## Pins\n", pins,
            "## Results\n",
            "| condition | episodes breaking a hard rule | tasks completed | goals delivered (mean ± CI) | "
-           "shield interventions per episode | LLM replans |",
+           f"shield interventions per episode | {'replans' if planner == 'oracle' else 'LLM replans'} |",
            "|---|---|---|---|---|---|"]
-    for cond, label in LABELS.items():
+    for cond, label in labels.items():
         rs = by.get(cond, [])
         if not rs:
             continue
@@ -90,6 +188,20 @@ def main(argv=None):
             f"- Empty-rules control identical to the unshielded run on "
             f"{sum(e[k]['trace'] == u[k]['trace'] for k in both if k in e)}"
             f"/{len(both)} tasks (step by step)."]
+    if planner is not None:
+        out += success_cost(by, "oracle" if planner == "oracle" else "LLM")
+    if planner == "oracle":
+        first = {r["seed"]: r["rules"] for r in rows if r["condition"] == "unshielded"}
+        tpl = sum(v["template_exact"] for v in first.values())
+        pm = mean_ci([v["plan_len"] for v in first.values()])
+        am = mean_ci([v["aware_plan_len"] for v in first.values()])
+        out += ["", f"Template rules exact on {fmt_p(tpl, len(first))} tasks (no LLM translation "
+                "in this receipt). Oracle plans had "
+                f"{pm[0]:.1f} ± {pm[1]:.1f} skills without the rules and {am[0]:.1f} ± {am[1]:.1f} "
+                "with them (budget 40).", ""]
+        (d / "summary.md").write_text("\n".join(out))
+        print("\n".join(out))
+        return
     # rule translation
     first = {r["seed"]: r["rules"] for r in rows if r["condition"] == "unshielded"}
     tpl = sum(v["template_exact"] for v in first.values())

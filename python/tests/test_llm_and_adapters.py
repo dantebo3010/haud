@@ -61,3 +61,17 @@ def test_lerobot_style_wrapper():
     assert sp.select_action({"cmd": 5}) == 0
     assert sp.interventions == 1 and sp.last["blocked_rules"] == [":- speed(S), S > 2."]
     assert sp.config == "cfg"
+
+
+def test_llm_planner_v2_parses_only_skill_lines():
+    w = _world()
+    reply = ("# p1: at b, goal c; use r1, now at c\nmove(r1,c,b)\nload(r1,p1,b)\n\n"
+             "Skills executed so far: move(r2,a,depot).\nAll done.")
+    chat = FakeChat([reply])
+    p = LLMPlanner(chat, w.action_index, prompt="v2")
+    acts = p.plan(w.describe())
+    assert [w.action_names[a] for a in acts] == ["move(r1,c,b)", "load(r1,p1,b)"]
+    assert "Example" in chat.seen[0][1] and chat.seen[0][1].rstrip().endswith("Write the full plan.")
+    v1 = FakeChat(["move(r1,c,b)"])
+    LLMPlanner(v1, w.action_index).plan(w.describe())
+    assert v1.seen[0][1].startswith(w.describe())

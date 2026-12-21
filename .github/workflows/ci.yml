@@ -98,3 +98,6 @@ jobs:
           python examples/quickstart.py
           python experiments/rl_shield.py --n-seeds 1 --maps wall6 --out "$RUNNER_TEMP/rl"
           python experiments/make_demo.py --check
+          python experiments/llm_planner.py --planner oracle --dev --seeds 0-2 --out "$RUNNER_TEMP/oracle"
+          python experiments/summarize_llm.py --dir "$RUNNER_TEMP/oracle"
+          python experiments/nl_paraphrase.py --split dev --no-llm --out "$RUNNER_TEMP/nl"
