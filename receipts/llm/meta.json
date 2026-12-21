@@ -1,0 +1,14 @@
+{
+  "llama_build": "b13171-88405c1af",
+  "model_path": "models/qwen2.5-3b-instruct-q4_k_m.gguf",
+  "haud_commit": "`2717690` (seeds 3000-3049) and `2df34a8` (seeds 3050-3099; the run resumed in a second process). The experiment script and the haud package are identical at both commits",
+  "python": "3.12.14",
+  "max_replans": 3,
+  "seeds": "3000-3099",
+  "temperature": 0,
+  "chat_seed": 0,
+  "haud_commits": {
+    "3000-3049": "2717690",
+    "3050-3099": "2df34a8"
+  }
+}

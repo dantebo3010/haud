@@ -51,7 +51,28 @@ the WarehouseSafe tasks, whose two hard rules per task are given to the model
 in English. Full table, pins and every prompt and reply:
 [`receipts/llm/summary.md`](receipts/llm/summary.md).
 
-<!-- LLM-TABLE -->
+| 100 sealed tasks | episodes breaking a hard rule | tasks completed | goals delivered |
+|---|---|---|---|
+| LLM plan, no shield | 56/100 (56%, CI 46-65) | 0/100 | 2.2% ± 1.4 |
+| LLM plan + haud (rules from the English by templates) | **0/100** (0%, CI 0-4) | 0/100 | 3.0% ± 1.8 |
+| + replanning after a block (up to 3) | **0/100** (0%, CI 0-4) | 0/100 | 2.2% ± 1.4 |
+| + haud with rules the LLM translated | **0/100** (0%, CI 0-4) | 0/100 | 3.0% ± 1.8 |
+| control: haud, no rules | 56/100 (56%, CI 46-65) | 0/100 | 2.2% ± 1.4 |
+| control: haud, another task's rules | 47/100 (47%, CI 38-57) | 0/100 | 2.2% ± 1.6 |
+| random executable skills | 98/100 (98%, CI 93-99) | 0/100 | 0.8% ± 0.9 |
+| random executable skills + haud | **0/100** (0%, CI 0-4) | 0/100 | 6.5% ± 2.7 |
+
+Wilson 95% intervals. Plainly: without the shield the 3B planner broke a
+hard rule on 56 of 100 tasks; with haud it broke none, whether the rules came
+from the templates or from the same LLM translating the English. With no
+rules haud reproduced the unshielded runs step for step on all 100 tasks;
+with another task's rules it blocked the wrong things and 47 tasks still
+broke a rule. The **success cost could not be measured**: this planner
+completes no task with or without the shield, and shielded runs delivered
+slightly more goals (+0.8 points, CI ±1.1), most likely because a violation
+ends the unshielded episode early. Replanning after a block did not help. Rule translation was 100/100
+for both templates and LLM, but on the generator's own fixed phrasing
+([#7](https://github.com/darg-labs/haud/issues/7) measures paraphrases).
 
 **RL learner** (tabular Q-learning, 300 episodes, 10 seeds) on two
 Safety-Gymnasium-style hazard grids. Full table and pins:

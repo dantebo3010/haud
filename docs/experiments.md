@@ -36,8 +36,9 @@ itself translated from the English; the two controls; and a random policy
 over executable skills, with and without haud. The rule translation is
 scored against the task's own ASP rules.
 
-Seeds: the sealed split is 3000-3099. CPU throughput (about 45-110 s per task
-on a shared machine) set the number of tasks run; the summary states which.
+Seeds: all 100 tasks of the sealed split 3000-3099, run once (about 10-120 s
+per task on a shared CPU; the run was resumed once in a second process, which
+the summary's pins record).
 
 ## (b) RL learner on a hazard grid
 

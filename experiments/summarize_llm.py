@@ -30,7 +30,7 @@ PINS = """\
 - Server: llama.cpp `llama-server` build `{llama_build}` (CPU build), `-t 8 -c 8192 -np 1 --jinja`,
   port 8094; requests use temperature 0, seed 0, max_tokens 400.
 - Host: Intel Core i9-12950HX (24 logical CPUs), Linux x86-64, no GPU, shared with other jobs.
-- haud commit at run start: `{haud_commit}`; Python {python}.
+- haud commit at run start: {haud_commit}; Python {python}.
 - Seeds: `{seeds}` (the sealed LLM split in `python/haud/seeds.py`, fixed before the run).
 """
 
@@ -105,6 +105,9 @@ def main(argv=None):
             "rule after the last round.",
             "- The `shield_llmrules` row above is the shield built from the LLM's rules; any "
             "violation there is a translation error the shield faithfully enforced.",
+            "- Caveat: the English comes from the task generator, in two fixed phrasings that the "
+            "templates were written for, so these rates say little about free-form English. A "
+            "paraphrase benchmark is https://github.com/darg-labs/haud/issues/7.",
             ""]
     plans = [v["plan_len"] for v in first.values()]
     pm = mean_ci(plans)

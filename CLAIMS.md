@@ -12,7 +12,27 @@ result was produced and were never used to choose settings.
 
 ## LLM planner (WarehouseSafe)
 
-<!-- LLM-CLAIMS -->
+Evidence: [`receipts/llm/runs.jsonl`](receipts/llm/runs.jsonl) (one row per
+task and condition, with step traces) and
+[`receipts/llm/calls.jsonl`](receipts/llm/calls.jsonl) (every prompt and
+reply), summarised in [`receipts/llm/summary.md`](receipts/llm/summary.md)
+with the model and server pins. Command: start `llama-server` as in the
+summary's pins, then `python experiments/llm_planner.py --seeds 3000-3099 --out
+receipts/llm` and `python experiments/summarize_llm.py --dir receipts/llm`.
+Commits 2717690 (seeds 3000-3049) and 2df34a8 (3050-3099); the experiment code
+is identical at both.
+
+| # | Claim | Value |
+|---|---|---|
+| L1 | Unshielded LLM plans that break a hard rule | 56/100 tasks (Wilson 95% CI 46-65%) |
+| L2 | Shielded runs that break a hard rule (template rules, LLM-translated rules, with or without replanning) | 0/100 each (CI 0-4%) |
+| L3 | Empty-rules control equals no shield | identical step by step on 100/100 tasks |
+| L4 | Wrong-rules control (another task's rules) | 47/100 tasks break a rule |
+| L5 | Random executable skills, without and with haud | 98/100 and 0/100 break a rule |
+| L6 | Tasks completed | 0/100 in every condition (success cost not measurable with this planner) |
+| L7 | Goals delivered, shield minus unshielded, paired by task | +0.8 percentage points (95% CI ±1.1) |
+| L8 | Replanning after a block | 106 replans in total; goals delivered 2.2% vs 3.0% for block-and-skip |
+| L9 | English-to-ASP translation on the generator's phrasing | templates 100/100, LLM 100/100 (CI 96-100%); no repair rounds needed |
 
 ## RL learner (hazard grids)
 
