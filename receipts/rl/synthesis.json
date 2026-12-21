@@ -1,0 +1,34 @@
+[
+  {
+    "map": "wall6",
+    "rules": "right",
+    "n_rules": 5,
+    "unsafe_pairs": 11,
+    "clingo_ms": 88.9,
+    "asp_equals_native": true
+  },
+  {
+    "map": "wall6",
+    "rules": "wrong",
+    "n_rules": 5,
+    "unsafe_pairs": 11,
+    "clingo_ms": 74.6,
+    "asp_equals_native": true
+  },
+  {
+    "map": "field8",
+    "rules": "right",
+    "n_rules": 17,
+    "unsafe_pairs": 51,
+    "clingo_ms": 79.3,
+    "asp_equals_native": true
+  },
+  {
+    "map": "field8",
+    "rules": "wrong",
+    "n_rules": 17,
+    "unsafe_pairs": 51,
+    "clingo_ms": 71.9,
+    "asp_equals_native": true
+  }
+]

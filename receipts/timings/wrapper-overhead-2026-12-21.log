@@ -1,0 +1,8 @@
+# experiments/wrapper_overhead.py, haud commit e881887, date 2026-12-21; shared machine, load average 20.38 23.33 20.30 (an LLM server was running on 8 threads).
+python 3.12.14, x86_64
+env,shield,us_per_step
+WarehouseSafe,none,140.1
+WarehouseSafe,rules,251.4
+HazardGrid field8,none,6.1
+HazardGrid field8,rules,30.3
+HazardGrid field8,table,20.9
