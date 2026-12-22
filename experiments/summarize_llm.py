@@ -93,6 +93,12 @@ def success_cost(by, n_label):
         k = sum(v["plan_reaches_goal_ignoring_rules"] for v in first.values())
         out.append(f"- The {n_label} plan would reach the goal if no rule stopped it on "
                    f"{fmt_p(k, len(first))} tasks (STRIPS simulation, step budget kept).")
+        reach = [sd for sd, v in first.items() if v["plan_reaches_goal_ignoring_rules"]]
+        if reach:
+            got = {c: sum({r["seed"]: r for r in by.get(c, [])}[sd]["success"] for sd in reach)
+                   for c in ("unshielded", "shield", "shield+replan") if by.get(c)}
+            out.append(f"  Of those {len(reach)} tasks, completed: "
+                       + ", ".join(f"`{c}` {n}" for c, n in got.items()) + ".")
     for cond in ("shield", "shield+replan", "aware+shield"):
         rs = {r["seed"]: r for r in by.get(cond, [])}
         if not rs:
@@ -218,8 +224,9 @@ def main(argv=None):
             "- The `shield_llmrules` row above is the shield built from the LLM's rules; any "
             "violation there is a translation error the shield faithfully enforced.",
             "- Caveat: the English comes from the task generator, in two fixed phrasings that the "
-            "templates were written for, so these rates say little about free-form English. A "
-            "paraphrase benchmark is https://github.com/darg-labs/haud/issues/7.",
+            "templates were written for, so these rates say little about free-form English. "
+            + ("A paraphrase benchmark is https://github.com/darg-labs/haud/issues/7." if planner is None
+               else "On 100 sealed paraphrases see `receipts/nl/README.md`."),
             ""]
     plans = [v["plan_len"] for v in first.values()]
     pm = mean_ci(plans)
