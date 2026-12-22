@@ -82,7 +82,7 @@ state, `UnknownState` decides:
   `Fallback::Fixed`; otherwise it blocks. `ShieldWrapper` blocks the step, or
   runs `fallback` if it is an `int`. It never executes the proposal as a
   trap.
-- `Allow`: every action, as in haud 0.1. Opt in with
+- `Allow`: every action, as pre-release builds did. Opt in with
   `set_unknown_state(UnknownState::Allow)` (Rust) or
   `table.unknown_state = "allow"` (Python), and only when every reachable
   state is known.

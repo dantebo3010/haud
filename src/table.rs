@@ -25,7 +25,7 @@ pub enum UnknownState {
     /// [`TableShield::check_rules_with`]; without one this behaves as
     /// [`UnknownState::Deny`].
     CheckRules,
-    /// Allow every action, as haud 0.1 did for every table. Opt-in only.
+    /// Allow every action, as pre-release builds did for every table. Opt-in only.
     Allow,
 }
 

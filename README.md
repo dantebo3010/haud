@@ -226,7 +226,7 @@ Every number is in [CLAIMS.md](CLAIMS.md) with its file and command.
   it does not fall back to "allow": by default it checks the rules on a
   one-step prediction when it has them (`check_rules`, no k-step lookahead
   there), and otherwise allows nothing (`deny`; the proposal is blocked, or
-  replaced by a fixed fallback action you declare). haud 0.1 allowed every
+  replaced by a fixed fallback action you declare). Pre-release builds allowed every
   action there; that behaviour is now opt-in (`unknown_state = "allow"` in
   Python, `UnknownState::Allow` in Rust). Each such lookup is counted
   (`info["haud"]["unknown_states"]`, `Diagnostics::unknown_lookups`).

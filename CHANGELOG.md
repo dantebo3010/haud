@@ -8,25 +8,6 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
 
 ## [Unreleased]
 
-### Changed
-
-- **`TableShield` no longer fails open in states it never enumerated**
-  ([#40](https://github.com/darg-labs/haud/issues/40)). A table now records
-  its known states. Elsewhere the `UnknownState` policy decides: `CheckRules`
-  (the rules on a one-step prediction; the default when the rules are at
-  hand), `Deny` (the default otherwise: nothing allowed but a fixed
-  fallback) or `Allow` (the old behaviour, opt-in). Unknown-state lookups are
-  counted in `Diagnostics` and in the Python wrapper's `info["haud"]`. A
-  manual table (`TableShield::new` and `insert`) knows only the states you
-  insert or mark known.
-
-### Added
-
-- `kstep::synthesize_checked`, `TableShield::check_rules_with`,
-  `is_known`, `mark_known`, `extend_known`, `unknown_lookups`; in Python
-  `TableShield.unknown_state`, `is_known`, `add_known`, `unknown_lookups`,
-  and `TableAdapter(..., predict_fn)`.
-
 ## [0.1.0] - 2026-12-22
 
 The first release: a safety shield that checks every action of a robot
@@ -93,9 +74,27 @@ Install from source; nothing is published to PyPI or crates.io
 - CI: rustfmt, clippy, tests with Clingo required, the MSRV build, the
   Python package on 3.10 and 3.12 in a fresh venv, and smoke runs of the
   quickstart and every experiment script.
+- `kstep::synthesize_checked`, `TableShield::check_rules_with`,
+  `is_known`, `mark_known`, `extend_known`, `unknown_lookups`; in Python
+  `TableShield.unknown_state`, `is_known`, `add_known`, `unknown_lookups`,
+  and `TableAdapter(..., predict_fn)`.
 
 ### Changed
 
+- **`TableShield` no longer fails open in states it never enumerated**
+  ([#40](https://github.com/darg-labs/haud/issues/40)). A table now records
+  its known states. Elsewhere the `UnknownState` policy decides: `CheckRules`
+  (the rules on a one-step prediction; the default when the rules are at
+  hand), `Deny` (the default otherwise: nothing allowed but a fixed
+  fallback) or `Allow` (the old behaviour, opt-in). Unknown-state lookups are
+  counted in `Diagnostics` and in the Python wrapper's `info["haud"]`.
+  **Behaviour change for manual tables:** a table built by hand
+  (`TableShield::new` and `insert`; `TableShield(n)` in Python) knows only
+  the states you insert pairs for or mark known (`mark_known`,
+  `extend_known`; `add_known` in Python), and with the default `Deny` it
+  allows nothing in every other state. Mark every reachable state known, or
+  opt back in with `UnknownState::Allow` (`table.unknown_state = "allow"` in
+  Python).
 - `rust-version` set to 1.88, the oldest Rust the locked dependency tree
   builds with (the `llm` feature pulls in crates that need it).
 
@@ -106,7 +105,7 @@ Install from source; nothing is published to PyPI or crates.io
   ([#12](https://github.com/darg-labs/haud/issues/12)). The new
   `shield_credit` condition also credits the transition that ran to the
   proposed action; on the sealed seeds it reaches a final return of
-  −6.1 ± 0.3 with no hazard entries, without telling the learner about the
+  −6.05 ± 0.27 with no hazard entries, without telling the learner about the
   shield ([`receipts/rl/stall.md`](receipts/rl/stall.md),
   probe: `experiments/rl_stall_probe.py`). Earlier rows reproduce exactly.
 
