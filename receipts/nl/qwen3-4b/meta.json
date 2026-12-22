@@ -1,7 +1,7 @@
 {
   "split": "sealed",
   "benchmark_sha256": "fc1e0ffd79ce9d591f0e6988a976202213e423df02dc1f95bac890fcd0f0b85c",
-  "haud_commit": "deb7321",
+  "haud_commit": "ca77c72",
   "python": "3.12.14",
   "clingo": "5.8.3",
   "systems": [
@@ -9,7 +9,7 @@
     "llm",
     "templates+llm"
   ],
-  "sealed_commit": "8558d14",
+  "sealed_commit": "0a75a34",
   "llama_build": "b13171-88405c1af",
   "model_name": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
   "model_revision": "a06e946bb6b655725eafa393f4a9745d460374c9",

@@ -1,7 +1,7 @@
 {
   "llama_build": "b13171-88405c1af",
   "model_path": "models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
-  "haud_commit": "deb7321",
+  "haud_commit": "ca77c72",
   "python": "3.12.14",
   "max_replans": 3,
   "seeds": "3000-3099",

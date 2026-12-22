@@ -11,7 +11,7 @@ python experiments/nl_paraphrase.py --split sealed --url http://127.0.0.1:8095/v
 ```
 
 The 100 sealed rules in [`benchmarks/nl_rules/sealed.jsonl`](../../benchmarks/nl_rules/sealed.jsonl)
-were written and committed (`8558d14`) before any translator ran on them,
+were written and committed (`0a75a34`) before any translator ran on them,
 and nothing was tuned on them afterwards: the templates and the LLM prompt
 are the ones of the first LLM receipt. Full table, pins and every silent
 error with a state that tells the rule sets apart:

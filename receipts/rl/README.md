@@ -10,7 +10,7 @@ The run is deterministic: re-running it reproduces `runs.csv` and
 
 ## Pins
 
-- haud commit `e881887` for the first run; re-run at `deb7321`
+- haud commit `e881887` for the first run; re-run at `ca77c72`
   (`meta.json`) to add the `shield_credit` condition (issue #12), with every
   earlier row of `runs.csv` and `curves.csv` reproduced exactly. Python
   3.12.14, NumPy 2.5.5, Clingo 5.8.3 (pip) through `tools/clingo`.

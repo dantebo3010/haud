@@ -45,7 +45,7 @@ model and no randomness: a re-run reproduces every row. Same 100 sealed tasks
 (3000-3099) and conditions as the L rows. Command: `python
 experiments/llm_planner.py --planner oracle --seeds 3000-3099 --out
 receipts/llm/oracle` and `python experiments/summarize_llm.py --dir
-receipts/llm/oracle`. Commit bae9cdb. Success means every goal delivered and
+receipts/llm/oracle`. Commit 5ad07f9. Success means every goal delivered and
 no hard rule broken. Wilson 95% intervals for proportions; paired differences
 by task with 95% Student-t intervals.
 
@@ -74,7 +74,7 @@ development seeds only. Command: start `llama-server` as in the pins, then
 `python experiments/llm_planner.py --seeds 3000-3099 --prompt v2 --shard k/2
 --out <dir_k>` for k = 0, 1 with the model pins, concatenate the two shards'
 files by seed, and `python experiments/summarize_llm.py --dir
-receipts/llm/qwen3-4b-v2`. Commit deb7321. Same tasks, conditions and
+receipts/llm/qwen3-4b-v2`. Commit ca77c72. Same tasks, conditions and
 statistics as the O rows. This row changes the model and the prompt together
 relative to the L rows, so it does not say which of the two helped.
 
@@ -102,10 +102,10 @@ Evidence: [`receipts/nl/qwen3-4b/results.jsonl`](receipts/nl/qwen3-4b/results.js
 [`receipts/nl/README.md`](receipts/nl/README.md). Benchmark:
 [`benchmarks/nl_rules/sealed.jsonl`](benchmarks/nl_rules/sealed.jsonl), 100
 hand-written rules, sha256 `fc1e0ffd79ce9d591f0e6988a976202213e423df02dc1f95bac890fcd0f0b85c`,
-committed in 8558d14 before any translator ran on it. Command: start
+committed in 0a75a34 before any translator ran on it. Command: start
 `llama-server` as in the summary's pins, then `python experiments/nl_paraphrase.py
 --split sealed --url http://127.0.0.1:8095/v1 --out receipts/nl/qwen3-4b` with the
-model pins. Commit deb7321. Model: Qwen3-4B-Instruct-2507 `Q4_K_M` GGUF
+model pins. Commit ca77c72. Model: Qwen3-4B-Instruct-2507 `Q4_K_M` GGUF
 (`unsloth/Qwen3-4B-Instruct-2507-GGUF` revision `a06e946bb6b655725eafa393f4a9745d460374c9`,
 sha256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`), llama.cpp
 `b13171-88405c1af`, 4 CPU threads, temperature 0. Correct means the same models:
@@ -124,7 +124,7 @@ forbids. Wilson 95% intervals.
 Evidence: [`receipts/rl/runs.csv`](receipts/rl/runs.csv), summarised in
 [`receipts/rl/table.md`](receipts/rl/table.md). Command:
 `python experiments/rl_shield.py --out receipts/rl` (seeds 4000-4009, 300
-episodes, both maps). Commit e881887; re-run at deb7321 to add the
+episodes, both maps). Commit e881887; re-run at ca77c72 to add the
 `shield_credit` condition (R13), which reproduced every earlier row of
 `runs.csv` and `curves.csv` exactly. Deterministic: a re-run reproduces every
 row.
@@ -149,7 +149,7 @@ row.
 R14 evidence: [`receipts/rl/stall.md`](receipts/rl/stall.md),
 [`receipts/rl/stall/table.md`](receipts/rl/stall/table.md); command
 `python experiments/rl_stall_probe.py --seeds 0-9 --out receipts/rl/stall`;
-commit 91c091e; deterministic. `shield_credit` was chosen on these
+commit 1fd9b8d; deterministic. `shield_credit` was chosen on these
 development seeds before the single sealed run behind R13.
 
 Intervals: mean ± Student-t 95% half-width over the 10 seeds.
@@ -160,7 +160,7 @@ Intervals: mean ± Student-t 95% half-width over the 10 seeds.
 |---|---|---|---|---|---|
 | T1 | Table lookup, 1,956-state model | 29-47 ns median over three runs (10^6 lookups each, k = 1, 3, 5, 7) | [`receipts/timings/latency-2026-12-21.log`](receipts/timings/latency-2026-12-21.log) | `cargo run --release --example latency_bench` | 2717690 |
 | T2 | Native k-step synthesis | 13-18 ms at 1,956 states; 194-228 ms at 14,626 states | same | same | 2717690 |
-| T3 | One Clingo synthesis of a grid table, process start included | 72-89 ms (first run), 60-134 ms (re-run; in the file) | [`receipts/rl/synthesis.json`](receipts/rl/synthesis.json) | `python experiments/rl_shield.py --out receipts/rl` | e881887, deb7321 |
+| T3 | One Clingo synthesis of a grid table, process start included | 72-89 ms (first run), 60-134 ms (re-run; in the file) | [`receipts/rl/synthesis.json`](receipts/rl/synthesis.json) | `python experiments/rl_shield.py --out receipts/rl` | e881887, ca77c72 |
 | T4 | Python wrapper overhead per step | grid: 24 µs (rules), 15 µs (table); warehouse: 111 µs (rules) | [`receipts/timings/wrapper-overhead-2026-12-21.log`](receipts/timings/wrapper-overhead-2026-12-21.log) | `python experiments/wrapper_overhead.py` | e881887 |
 
 ## Port from rus

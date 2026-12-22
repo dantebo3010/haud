@@ -1,6 +1,6 @@
 {
   "planner": "oracle",
-  "haud_commit": "bae9cdb",
+  "haud_commit": "5ad07f9",
   "python": "3.12.14",
   "max_replans": 3,
   "seeds": "3000-3099"
