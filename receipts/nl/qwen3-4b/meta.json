@@ -1,0 +1,20 @@
+{
+  "split": "sealed",
+  "benchmark_sha256": "fc1e0ffd79ce9d591f0e6988a976202213e423df02dc1f95bac890fcd0f0b85c",
+  "haud_commit": "deb7321",
+  "python": "3.12.14",
+  "clingo": "5.8.3",
+  "systems": [
+    "templates",
+    "llm",
+    "templates+llm"
+  ],
+  "sealed_commit": "8558d14",
+  "llama_build": "b13171-88405c1af",
+  "model_name": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+  "model_revision": "a06e946bb6b655725eafa393f4a9745d460374c9",
+  "model_file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "model_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "server_args": "-t 4 -tb 4 -c 24576 -np 3 --jinja",
+  "llm_calls": 257
+}
