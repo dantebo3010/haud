@@ -40,6 +40,31 @@ Seeds: all 100 tasks of the sealed split 3000-3099, run once (about 10-120 s
 per task on a shared CPU; the run was resumed once in a second process, which
 the summary's pins record).
 
+### Planners that can succeed (success cost of shielding)
+
+The 3B planner completes no task, so it cannot show what shielding costs in
+task success. Two more planners run through the same script, conditions and
+sealed tasks ([#6](https://github.com/darg-labs/haud/issues/6)):
+
+- **Oracle** (`--planner oracle`): optimal A* on the task's STRIPS model
+  with the hard rules removed (`haud.envs.warehouse.shortest_plan`). Its
+  plans always reach the goal if nothing stops them and often break a rule.
+  Its replanner reads the shield's feedback: it adds the blocked rule to
+  the rules it avoids and searches again from the current state. Reference
+  rows: the same A* told the true rules, with and without haud. No model,
+  deterministic.
+- **Qwen3-4B-Instruct-2507** (`Q4_K_M`, llama.cpp, 4 CPU threads, temperature
+  0) with prompt `v2` (`haud.llm.LLMPlanner(prompt="v2")`): the v1 task text
+  plus a method (one package at a time, pick a robot the rules allow), a
+  note line per package and one worked example from development seed 11.
+  The prompt was written and checked on development seeds only. The sealed
+  run used two processes on one server (`--shard 0/2`, `--shard 1/2`), whose
+  files were concatenated by seed; about 1 task per minute.
+
+The success cost is read paired by task: shielded minus unshielded success
+on the same plan, and the plan's success if no rule stopped it (a STRIPS
+simulation) as the ceiling.
+
 ## (b) RL learner on a hazard grid
 
 Environment: `haud/HazardGrid-v0`, a Safety-Gymnasium-style grid (a separate
@@ -51,15 +76,35 @@ haud's native synthesis. Seeds 4000-4009.
 
 Conditions: unshielded; haud replacing unsafe proposals (learner unaware);
 the same with the blocked proposal fed back as a penalty; a masking learner
-choosing among `action_masks()`; the two controls; random with and without
-haud. Evaluation: one greedy episode and 50 epsilon-0.1 episodes, with the
+choosing among `action_masks()`; the replacing shield with the learner,
+still unaware, also updating its proposal on the transition that ran
+(`shield_credit`, added for [#12](https://github.com/darg-labs/haud/issues/12)
+after a probe on development seeds,
+[`receipts/rl/stall.md`](../receipts/rl/stall.md)); the two controls; random
+with and without haud. Evaluation: one greedy episode and 50 epsilon-0.1 episodes, with the
 training-time shield and, for shielded learners, without it.
 
 Why not Safety-Gymnasium itself: see [adapters.md](adapters.md#safety-gymnasium).
 
+## (c) English rules to ASP on paraphrases
+
+[`benchmarks/nl_rules/`](../benchmarks/nl_rules) holds 100 sealed and 20
+development English rules over the WarehouseSafe and a grid vocabulary,
+each with its intended denials, written and committed before any translator
+ran on them ([#7](https://github.com/darg-labs/haud/issues/7)).
+[`experiments/nl_paraphrase.py`](../experiments/nl_paraphrase.py) scores
+the templates, the LLM translator and templates-then-LLM by exact match and
+by model equivalence: Clingo enumerates the domain's states and looks for
+one that one rule set allows and the other forbids. Wrong translations are
+split into flagged (haud reports an unmatched clause, a rejected rule or no
+rule) and silent.
+
 ## Results
 
-- LLM: [`receipts/llm/summary.md`](../receipts/llm/summary.md)
+- LLM: [`receipts/llm/summary.md`](../receipts/llm/summary.md),
+  [`receipts/llm/oracle/summary.md`](../receipts/llm/oracle/summary.md),
+  [`receipts/llm/qwen3-4b-v2/summary.md`](../receipts/llm/qwen3-4b-v2/summary.md)
+- Translation: [`receipts/nl/qwen3-4b/summary.md`](../receipts/nl/qwen3-4b/summary.md)
 - RL: [`receipts/rl/README.md`](../receipts/rl/README.md)
 - Speed: [`receipts/timings/`](../receipts/timings)
 
@@ -70,8 +115,8 @@ Why not Safety-Gymnasium itself: see [adapters.md](adapters.md#safety-gymnasium)
   experiments measure is the rest: how often policies try to break rules,
   what blocking costs the task, whether the controls behave, and whether
   rules translated from English are right.
-- One small LLM, greedy decoding, one plan per task: the planner fails most
-  tasks with or without the shield, so the success cost of shielding is
-  measured on partial progress (goals delivered) as well as on completion.
+- Small local LLMs, greedy decoding, one plan per task. The 3B planner
+  fails every task, so its success cost is read on partial progress; the
+  oracle and the 4B planner measure it on completion.
 - Tabular Q-learning on small grids. No function approximation, continuous
   control or stochastic dynamics.

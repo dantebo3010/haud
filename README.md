@@ -25,10 +25,14 @@
 > 56 of 100 sealed tasks; with haud it broke none (0/100), whether the rules
 > came from templates or from the same LLM translating the English. With no
 > rules haud reproduced the unshielded runs step for step; with another task's
-> rules 47 tasks still broke a rule. A tabular Q-learner on the field8 hazard
+> rules 47 tasks still broke a rule. Shielding cost no task: an optimal
+> planner not told the rules broke one on 77 of 100 tasks and completed 23;
+> with haud, replanning from its feedback, it broke none and completed
+> 100/100. A tabular Q-learner on the field8 hazard
 > grid entered a hazard 407.5 ± 26.5 times in training without the shield and
 > never with it (10 seeds). Receipts:
 > [`receipts/llm/summary.md`](receipts/llm/summary.md),
+> [`receipts/llm/oracle/summary.md`](receipts/llm/oracle/summary.md),
 > [`receipts/rl/README.md`](receipts/rl/README.md); every number is in
 > [CLAIMS.md](CLAIMS.md).
 
@@ -89,15 +93,46 @@ hard rule on 56 of 100 tasks; with haud it broke none, whether the rules came
 from the templates or from the same LLM translating the English. With no
 rules haud reproduced the unshielded runs step for step on all 100 tasks;
 with another task's rules it blocked the wrong things and 47 tasks still
-broke a rule. The **success cost could not be measured**: this planner
-completes no task with or without the shield, and shielded runs delivered
-slightly more goals (+0.8 points, CI ±1.1), most likely because a violation
-ends the unshielded episode early. Replanning after a block did not help. Rule translation was 100/100
+broke a rule. This planner completes no task with or without the shield,
+so it cannot show the success cost (the next table does); shielded runs
+delivered slightly more goals (+0.8 points, CI ±1.1), most likely because a
+violation ends the unshielded episode early. Replanning after a block did
+not help. Rule translation was 100/100
 for both templates and LLM, but on the generator's own fixed phrasing. On
 100 sealed hand-written paraphrases the templates translate only 21 and
 report the rest, never guessing; templates then an LLM (Qwen3-4B) get 73
 right (CI 64-81) and **14 silently wrong** (CI 9-22), so check translated
 rules ([`receipts/nl/README.md`](receipts/nl/README.md)).
+
+**Success cost of shielding**, with two planners that can complete tasks, on
+the same 100 sealed tasks and conditions: an optimal A* planner that is not
+told the rules and, when blocked, learns the blocking rule from haud's
+feedback and plans again; and Qwen3-4B-Instruct-2507 (Q4_K_M, temperature 0)
+with a longer prompt (`v2`: a method and one worked example, written on
+development seeds). Receipts:
+[`receipts/llm/oracle/summary.md`](receipts/llm/oracle/summary.md),
+[`receipts/llm/qwen3-4b-v2/summary.md`](receipts/llm/qwen3-4b-v2/summary.md).
+
+| 100 sealed tasks: break a hard rule / complete the task | A* not told the rules | Qwen3-4B, prompt v2 |
+|---|---|---|
+| plan would reach the goal if no rule stopped it | 100/100 | 43/100 (CI 34-53) |
+| no shield | 77 (CI 68-84) / 23 (CI 16-32) | 65 (CI 55-74) / 12 (CI 7-20) |
+| haud, block and skip | **0** / 23 (CI 16-32) | **0** / 12 (CI 7-20) |
+| haud, replan after a block | **0** / **100** (CI 96-100) | **0** / **20** (CI 13-29) |
+| success, replan minus no shield (paired) | +77.0 points (CI ±8.4) | +8.0 points (CI ±5.4) |
+| control: haud, no rules | identical to no shield | identical to no shield |
+| control: haud, another task's rules | 61 / 4 | 50 / 4 |
+
+Plainly: shielding cost no task in either planner. With the right rules,
+haud blocks only steps that would have broken a rule, and a broken rule
+ends the episode, so it cannot turn a success into a failure. Blocking alone
+did not raise success either: the plans that broke a rule still failed,
+safely. The cost is the gap to the plan's own ceiling. Block and skip
+completed 23 of the A* planner's 100 reachable plans and 12 of the 4B's 43.
+Replanning closes that gap for A* (100/100, at +1.29 skills, CI ±0.27, over
+its first plan and +0.9 over A* told the rules) but only partly for the
+4B (15 of its 43; 20/100 overall). The 4B row changes the model and the
+prompt together, so it does not say which one helped.
 
 **RL learner** (tabular Q-learning, 300 episodes, 10 seeds) on two
 Safety-Gymnasium-style hazard grids. Full table and pins:
@@ -146,9 +181,11 @@ Every number is in [CLAIMS.md](CLAIMS.md) with its file and command.
   ([#5](https://github.com/darg-labs/haud/issues/5)). Safety-Gymnasium
   itself is therefore not benchmarked yet
   ([#4](https://github.com/darg-labs/haud/issues/4)).
-- **The success cost of shielding an LLM planner** is hard to read because
-  the 3B planner rarely completes a task with or without the shield
-  ([#6](https://github.com/darg-labs/haud/issues/6)).
+- **Small LLM planners still fail most tasks**: the 4B planner completes
+  20/100 with haud and replanning and 12/100 without haud. Its plans would
+  reach the goal with the rules ignored on only 43 of 100, so the success
+  cost of shielding an LLM is measured on few tasks. The effect of the
+  prompt and of the model have not been separated.
 - **English rules in free phrasing**: on sealed paraphrases the templates
   cover 21 of 100 rules and templates plus an LLM get 73 right, with 14
   silently wrong; on tuple-valued vocabularies such as `at((X,Y))` the LLM

@@ -29,10 +29,70 @@ is identical at both.
 | L3 | Empty-rules control equals no shield | identical step by step on 100/100 tasks |
 | L4 | Wrong-rules control (another task's rules) | 47/100 tasks break a rule |
 | L5 | Random executable skills, without and with haud | 98/100 and 0/100 break a rule |
-| L6 | Tasks completed | 0/100 in every condition (success cost not measurable with this planner) |
+| L6 | Tasks completed | 0/100 in every condition (success cost not measurable with this planner; see the O and Q rows) |
 | L7 | Goals delivered, shield minus unshielded, paired by task | +0.8 percentage points (95% CI ±1.1) |
 | L8 | Replanning after a block | 106 replans in total; goals delivered 2.2% vs 3.0% for block-and-skip |
 | L9 | English-to-ASP translation on the generator's phrasing | templates 100/100, LLM 100/100 (CI 96-100%); no repair rounds needed |
+
+## Success cost of shielding: oracle planner (#6)
+
+Evidence: [`receipts/llm/oracle/runs.jsonl`](receipts/llm/oracle/runs.jsonl),
+summarised in [`receipts/llm/oracle/summary.md`](receipts/llm/oracle/summary.md).
+The planner is optimal A* on the task's STRIPS model with the hard rules
+removed (`haud.envs.warehouse.shortest_plan`); its replanner adds each rule
+the shield reports as blocking to the rules it avoids and searches again. No
+model and no randomness: a re-run reproduces every row. Same 100 sealed tasks
+(3000-3099) and conditions as the L rows. Command: `python
+experiments/llm_planner.py --planner oracle --seeds 3000-3099 --out
+receipts/llm/oracle` and `python experiments/summarize_llm.py --dir
+receipts/llm/oracle`. Commit bae9cdb. Success means every goal delivered and
+no hard rule broken. Wilson 95% intervals for proportions; paired differences
+by task with 95% Student-t intervals.
+
+| # | Claim | Value |
+|---|---|---|
+| O1 | Oracle plans that would reach the goal if no rule stopped them | 100/100 (CI 96-100) |
+| O2 | Unshielded oracle plans: break a hard rule / succeed | 77/100 (CI 68-84) / 23/100 (CI 16-32) |
+| O3 | haud, block and skip: break a rule / succeed | 0/100 (CI 0-4) / 23/100 (CI 16-32); success difference +0.0 points, no task won or lost |
+| O4 | haud, the oracle replans from the shield's feedback: break a rule / succeed | 0/100 (CI 0-4) / 100/100 (CI 96-100); +77.0 points over unshielded (CI ±8.4), 0 tasks lost; 113 replans |
+| O5 | Length cost of shield and replan | +1.29 executed skills over the first plan (CI ±0.27); +0.90 over A* told the rules (CI ±0.23; 14.91 vs 14.01) |
+| O6 | Controls | no rules: identical to unshielded on 100/100 tasks; another task's rules: 61/100 break a rule, 4/100 succeed |
+| O7 | A* told the rules, without and with haud | 100/100 succeed, 0 violations, 0 interventions |
+
+## Success cost of shielding: Qwen3-4B planner, prompt v2 (#6)
+
+Evidence: [`receipts/llm/qwen3-4b-v2/runs.jsonl`](receipts/llm/qwen3-4b-v2/runs.jsonl)
+and [`receipts/llm/qwen3-4b-v2/calls.jsonl`](receipts/llm/qwen3-4b-v2/calls.jsonl)
+(every prompt and reply), summarised in
+[`receipts/llm/qwen3-4b-v2/summary.md`](receipts/llm/qwen3-4b-v2/summary.md)
+with the pins. Model: Qwen3-4B-Instruct-2507 `Q4_K_M` GGUF
+(`unsloth/Qwen3-4B-Instruct-2507-GGUF` revision `a06e946bb6b655725eafa393f4a9745d460374c9`,
+sha256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`), llama.cpp
+`b13171-88405c1af`, `-t 4 -tb 4 -c 24576 -np 3 --jinja`, temperature 0, seed
+0. Prompt `v2` (`haud.llm.LLMPlanner(prompt="v2")`), written and checked on
+development seeds only. Command: start `llama-server` as in the pins, then
+`python experiments/llm_planner.py --seeds 3000-3099 --prompt v2 --shard k/2
+--out <dir_k>` for k = 0, 1 with the model pins, concatenate the two shards'
+files by seed, and `python experiments/summarize_llm.py --dir
+receipts/llm/qwen3-4b-v2`. Commit deb7321. Same tasks, conditions and
+statistics as the O rows. This row changes the model and the prompt together
+relative to the L rows, so it does not say which of the two helped.
+
+| # | Claim | Value |
+|---|---|---|
+| Q1 | 4B plans that would reach the goal if no rule stopped them | 43/100 (CI 34-53) |
+| Q2 | Unshielded: break a hard rule / succeed | 65/100 (CI 55-74) / 12/100 (CI 7-20) |
+| Q3 | haud, block and skip: break a rule / succeed | 0/100 (CI 0-4) / 12/100 (CI 7-20); success difference +0.0 points, no task won or lost; goals delivered +13.5 points (CI ±3.5) |
+| Q4 | haud, the LLM replans after a block (up to 3): break a rule / succeed | 0/100 (CI 0-4) / 20/100 (CI 13-29); +8.0 points over unshielded (CI ±5.4), 0 tasks lost; 144 replans |
+| Q5 | Of the 43 plans that would reach the goal with the rules ignored, completed | unshielded 12, block and skip 12, replan 15 |
+| Q6 | Controls | no rules: identical to unshielded on 100/100 tasks; another task's rules: 50/100 break a rule, 4/100 succeed |
+| Q7 | English-to-ASP translation on the generator's phrasing, same model | templates 100/100, LLM 100/100 (CI 96-100) |
+
+With exact rules, the shield blocks only steps that would have broken a rule,
+and a broken rule ends the episode. So it cannot turn a run that succeeds
+unshielded into a failure, and in both receipts no task was lost (O3, O4, Q3,
+Q4). The cost of shielding shows up against what the plan would reach if the
+rules did not exist (O1, Q1, Q5) and in extra skills (O5).
 
 ## English rules to ASP on paraphrases (#7)
 

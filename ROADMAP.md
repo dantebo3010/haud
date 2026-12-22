@@ -7,7 +7,6 @@ and the other Darg Labs projects are on the
 ## Now
 
 - Run the LeRobot adapter against a real LeRobot policy in simulation, so the VLA part of the thesis rests on a test rather than a stub ([#1](https://github.com/darg-labs/haud/issues/1)).
-- Add a planner that usually succeeds when it ignores the rules, so the success cost of shielding can be measured directly ([#6](https://github.com/darg-labs/haud/issues/6)).
 - Add English templates for package placement and stay-at rules ([#8](https://github.com/darg-labs/haud/issues/8)).
 - Test Python 3.13 in CI ([#11](https://github.com/darg-labs/haud/issues/11)).
 
