@@ -75,7 +75,11 @@ impl RuleSet {
 }
 
 /// A compiled shield over integer states: a set of unsafe (state, action)
-/// pairs with O(1) lookup.
+/// pairs with O(1) lookup, and the set of states the table covers. In a
+/// state outside it, `unknown_state` decides: "deny" (the default: allow
+/// nothing), "check_rules" (check the rules on a one-step prediction; tables
+/// from `grid_shield` carry such a check, and `ShieldWrapper` does it for a
+/// `TableAdapter` that can predict) or "allow" (every action, opt-in).
 #[pyclass(module = "haud._native", skip_from_py_object)]
 #[derive(Clone)]
 struct TableShield {
@@ -92,9 +96,59 @@ impl TableShield {
         }
     }
 
-    /// Mark `action` unsafe in `state`.
+    /// Mark `action` unsafe in `state` (and `state` known).
     fn add_unsafe(&mut self, state: u64, action: usize) {
         self.inner.insert(state, action);
+    }
+
+    /// Declare states the table covers: their unlisted actions are safe.
+    fn add_known(&mut self, states: Vec<u64>) {
+        self.inner.extend_known(states);
+    }
+
+    /// True if the table covers `state`.
+    fn is_known(&self, state: u64) -> bool {
+        self.inner.is_known(&state)
+    }
+
+    /// The policy for states outside the table: "deny", "check_rules" or
+    /// "allow".
+    #[getter]
+    fn get_unknown_state(&self) -> &'static str {
+        self.inner.unknown_state().as_str()
+    }
+    #[setter]
+    fn set_unknown_state(&mut self, policy: &str) -> PyResult<()> {
+        let p = haud::UnknownState::parse(policy).ok_or_else(|| {
+            PyValueError::new_err(format!(
+                "unknown_state must be 'deny', 'check_rules' or 'allow', not {policy:?}"
+            ))
+        })?;
+        self.inner.set_unknown_state(p);
+        Ok(())
+    }
+
+    /// True if the table carries its own rule check for unknown states.
+    #[getter]
+    fn has_rule_check(&self) -> bool {
+        self.inner.has_rule_check()
+    }
+
+    /// Number of states the table covers.
+    #[getter]
+    fn num_known(&self) -> usize {
+        self.inner.num_known()
+    }
+
+    /// `is_safe` calls (and per-action `mask` checks) that hit a state outside
+    /// the table.
+    #[getter]
+    fn unknown_lookups(&self) -> u64 {
+        self.inner.unknown_lookups()
+    }
+
+    fn reset_unknown_lookups(&self) {
+        self.inner.reset_unknown_lookups();
     }
 
     fn is_safe(&self, state: u64, action: usize) -> bool {
@@ -189,6 +243,7 @@ fn kstep_indexed(
         haud::TableShield::from_unsafe(n_a, pairs.into_iter().map(|(s, a)| (s as u64, a)), "kstep");
     t.n_states = next.len();
     t.k = k;
+    t.extend_known(0..next.len() as u64);
     Ok(TableShield { inner: t })
 }
 
@@ -254,6 +309,7 @@ fn synthesize_explicit(
             );
             t.n_states = n;
             t.k = k;
+            t.extend_known(0..n as u64);
             t
         }
         "asp" => {

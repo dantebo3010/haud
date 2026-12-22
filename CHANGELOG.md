@@ -8,7 +8,24 @@ Every number below has a row in [CLAIMS.md](CLAIMS.md).
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
+
+- **`TableShield` no longer fails open in states it never enumerated**
+  ([#40](https://github.com/darg-labs/haud/issues/40)). A table now records
+  its known states. Elsewhere the `UnknownState` policy decides: `CheckRules`
+  (the rules on a one-step prediction; the default when the rules are at
+  hand), `Deny` (the default otherwise: nothing allowed but a fixed
+  fallback) or `Allow` (the old behaviour, opt-in). Unknown-state lookups are
+  counted in `Diagnostics` and in the Python wrapper's `info["haud"]`. A
+  manual table (`TableShield::new` and `insert`) knows only the states you
+  insert or mark known.
+
+### Added
+
+- `kstep::synthesize_checked`, `TableShield::check_rules_with`,
+  `is_known`, `mark_known`, `extend_known`, `unknown_lookups`; in Python
+  `TableShield.unknown_state`, `is_known`, `add_known`, `unknown_lookups`,
+  and `TableAdapter(..., predict_fn)`.
 
 ## [0.1.0] - 2026-12-22
 

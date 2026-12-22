@@ -46,11 +46,13 @@ English rules are translated before use:
 | `trait Shield` | `n_actions`, `is_safe(state, a)`; provided: `mask`, `safe_actions` (never empty: all actions in a trap), `is_trap`, `filter(state, proposed, &Fallback) -> Decision` |
 | `Fallback` | `Block`, `FirstSafe`, `Prefer(order)`, `Fixed(action)` |
 | `Decision` | `proposed`, `executed: Option<usize>`, `intervened` |
-| `TableShield<S>` | unsafe `(state, action)` pairs in a hash set; O(1) lookup; `diagnostics()` |
+| `TableShield<S>` | each known state with its unsafe actions, in a hash map; O(1) lookup (one probe); `is_known`, `mark_known`, `unknown_lookups`, `diagnostics()` |
+| `UnknownState` | what a table answers in a state it never enumerated: `Deny`, `CheckRules`, `Allow` (opt-in); `set_unknown_state`, `check_rules_with(predictor, rules)` |
 | `RuleShield<P: Predictor>` | rules checked on a one-step prediction; `violated_rules(state, a)` |
 | `AllowAll` | the empty-rules shield, for controls |
 | `kstep::Model` | a finite deterministic model: `initial_states`, `n_actions`, `step`, `facts` |
-| `kstep::synthesize(model, rules, k, Sweep)` | native k-step synthesis (bounded reachability + trap fixed point) |
+| `kstep::synthesize(model, rules, k, Sweep)` | native k-step synthesis (bounded reachability + trap fixed point); unknown states denied |
+| `kstep::synthesize_checked(model, rules, k, Sweep)` | the same, with the rules checked in unknown states (the model must be `Clone + Send + Sync + 'static`) |
 | `kstep::synthesize_indexed(next, violates, k, Sweep)` | the same over indexed states |
 | `asp::Clingo` | runs a Clingo 5 CLI (`CLINGO_PATH`); `solve`, `atoms` |
 | `asp::synthesize_from_transitions` | k-step synthesis by Clingo (level encoding; equals `Sweep::Layered`) |
@@ -62,6 +64,34 @@ English rules are translated before use:
 
 Dependencies: `regex` (and `ureq`, `serde_json` with `--features llm`).
 Clingo is a run-time tool, not a link-time dependency.
+
+**States a table never enumerated.** A `TableShield` lists the unsafe
+actions of the states it was built from, its known states. In any other
+state, `UnknownState` decides:
+
+- `CheckRules`, the default whenever the rules are at hand: the rules are
+  checked on a one-step prediction, as `RuleShield` does (no k-step trap
+  analysis there). Tables from `kstep::synthesize_checked` and the
+  `grid::GridModel` builders carry this check. In Python, `synthesize_table`
+  sets it when the env has `haud_predict`, and `ShieldWrapper` runs the check
+  through the `TableAdapter`'s `predict_fn`.
+- `Deny`, the default otherwise (`TableShield::new`, `from_unsafe`,
+  `kstep::synthesize`, `asp::synthesize_from_transitions`, and in Python
+  `TableShield(n)`, `synthesize_explicit`, `kstep_indexed`): no action is
+  allowed. `filter` then returns the fallback only if it is
+  `Fallback::Fixed`; otherwise it blocks. `ShieldWrapper` blocks the step, or
+  runs `fallback` if it is an `int`. It never executes the proposal as a
+  trap.
+- `Allow`: every action, as in haud 0.1. Opt in with
+  `set_unknown_state(UnknownState::Allow)` (Rust) or
+  `table.unknown_state = "allow"` (Python), and only when every reachable
+  state is known.
+
+Each lookup in an unknown state is counted (`unknown_lookups()`, and in
+`Diagnostics`; `mask` counts one per action). The wrapper adds
+`info["haud"]["unknown_state"]` per step and the episode counter
+`unknown_states`. A manual table knows only the states you insert pairs for
+or mark known (`mark_known`, `extend_known`; `add_known` in Python).
 
 **k-step semantics.** An action is unsafe if its successor breaks a rule or
 is a *trap*: a state where every action is stuck (breaks a rule, loops back
@@ -78,7 +108,7 @@ fixed point.
 |---|---|
 | `ShieldWrapper(env, rules, *, adapter=None, on_unsafe="replace" \| "block", fallback="first_safe")` | Gymnasium wrapper; reports in `info["haud"]`; `action_masks()` for masking learners |
 | `compile_rules(rules, translator=None, strict=True) -> Rules` | ASP and/or English; `Rules.asp`, `.provenance`, `.violations(facts)` |
-| `RuleSet`, `TableShield` | native types |
+| `RuleSet`, `TableShield` | native types; `TableShield.unknown_state` (`"deny"`, `"check_rules"`, `"allow"`), `is_known`, `add_known`, `unknown_lookups` |
 | `synthesize_table(env, rules, k=1, method="native" \| "asp")` | table shield for an env with `explicit_model()` and `state_index()` |
 | `synthesize_explicit(next, facts, rules, k, method)`, `kstep_indexed`, `grid_shield` | lower-level synthesis |
 | `adapters.WorldAdapter`, `CallbackAdapter`, `ProtocolAdapter`, `TableAdapter`, `adapter_for` | how a shield reads an env |
@@ -88,8 +118,9 @@ fixed point.
 | `envs`: `haud/WarehouseSafe-v0`, `haud/Warehouse-v0`, `haud/HazardGrid-v0` | test environments |
 
 `info["haud"]` keys: `proposed`, `executed`, `intervened`, `blocked`, `trap`,
-`blocked_rules`, `violation`, `violated_rules`, `env_violation`, and the
-episode counters `interventions`, `violations`, `env_violations`.
+`blocked_rules`, `violation`, `violated_rules`, `env_violation`,
+`unknown_state` (a table shield did not cover the state), and the episode
+counters `interventions`, `violations`, `env_violations`, `unknown_states`.
 `violation` is judged by the shield's own rules; `env_violation` by the
 environment (`info["violation"]` or `info["cost"] > 0`), which also catches
 rules the shield was never given.

@@ -248,6 +248,9 @@ pub fn transitions_program<S>(
 /// Synthesize a k-step [`TableShield`] for an explicit model with Clingo.
 /// A state whose own facts break a rule is terminal: its actions are never
 /// reported unsafe (the same convention as [`crate::kstep::synthesize`]).
+/// The model's states become the table's known states; any other state is
+/// denied ([`crate::table::UnknownState::Deny`]) unless a rule check is
+/// attached with [`TableShield::check_rules_with`].
 pub fn synthesize_from_transitions<S: Clone + Eq + std::hash::Hash>(
     clingo: &Clingo,
     ex: &Explicit<S>,
@@ -274,6 +277,7 @@ pub fn synthesize_from_transitions<S: Clone + Eq + std::hash::Hash>(
     t.n_states = ex.states.len();
     t.k = k;
     t.source = "asp".to_string();
+    t.extend_known(ex.states.iter().cloned());
     Ok(t)
 }
 

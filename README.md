@@ -219,8 +219,19 @@ Every number is in [CLAIMS.md](CLAIMS.md) with its file and command.
   makes true next step, and a fallback command known to be safe).
 - **One step, or k steps on a finite model.** The rule shield looks one step
   ahead; the table shield's k-step trap analysis only sees dangers encoded in
-  the state (for example a battery level). If no safe action exists, haud
-  executes the proposal and flags a trap rather than freezing the robot.
+  the state (for example a battery level). If no safe action exists in a
+  state the shield can judge, haud executes the proposal and flags a trap
+  rather than freezing the robot.
+- **A table covers only the states it was built from.** In any other state
+  it does not fall back to "allow": by default it checks the rules on a
+  one-step prediction when it has them (`check_rules`, no k-step lookahead
+  there), and otherwise allows nothing (`deny`; the proposal is blocked, or
+  replaced by a fixed fallback action you declare). haud 0.1 allowed every
+  action there; that behaviour is now opt-in (`unknown_state = "allow"` in
+  Python, `UnknownState::Allow` in Rust). Each such lookup is counted
+  (`info["haud"]["unknown_states"]`, `Diagnostics::unknown_lookups`).
+  Build tables from every state the robot can reach
+  ([#40](https://github.com/darg-labs/haud/issues/40)).
 - **Toy worlds.** The results above come from a symbolic warehouse and grid
   worlds. Nothing here has run on hardware, in Gazebo or with ROS 2.
 - **Not certified.** This is research software; do not rely on it where a

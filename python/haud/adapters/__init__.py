@@ -122,18 +122,30 @@ class ProtocolAdapter(Adapter):
 class TableAdapter(Adapter):
     """A precompiled table shield. ``state_fn(env) -> int`` gives the table's
     state index; ``facts_fn(env)`` (optional) lets the wrapper also report
-    rule violations after each step."""
+    rule violations after each step; ``predict_fn(env, action)`` (optional)
+    lets the wrapper check the rules in states the table does not cover, when
+    ``table.unknown_state == "check_rules"``."""
 
-    def __init__(self, table, state_fn: Callable, facts_fn: Callable | None = None):
+    def __init__(self, table, state_fn: Callable, facts_fn: Callable | None = None,
+                 predict_fn: Callable | None = None):
         self.table = table
         self.n_actions = int(table.n_actions)
-        self._state, self._facts = state_fn, facts_fn
+        self._state, self._facts, self._predict = state_fn, facts_fn, predict_fn
+
+    @property
+    def can_predict(self) -> bool:
+        return self._predict is not None
 
     def state(self, env) -> int:
         return int(self._state(env))
 
     def facts(self, env) -> list[str]:
         return list(self._facts(env)) if self._facts else []
+
+    def predict(self, env, action: int) -> list[str]:
+        if self._predict is None:
+            raise NotImplementedError("TableAdapter was built without predict_fn")
+        return list(self._predict(env, int(action)))
 
 
 def adapter_for(env) -> Adapter:

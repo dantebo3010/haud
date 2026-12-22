@@ -57,12 +57,22 @@ def synthesize_table(env, rules, *, k: int = 1, method: str = "native", clingo: 
     """Compile a :class:`TableAdapter` for an env with ``explicit_model()``
     (``(next, facts)`` over integer states) and ``state_index()``.
     ``method="asp"`` synthesises with Clingo, ``"native"`` with haud's own
-    bounded reachability; they agree (see ``tests/test_synthesis.py``)."""
+    bounded reachability; they agree (see ``tests/test_synthesis.py``).
+
+    The model's states are the table's known states. If the env also has
+    ``haud_predict(action)``, states outside the table are checked against
+    the rules (``unknown_state="check_rules"``); otherwise nothing is allowed
+    there (``"deny"``)."""
     u = env.unwrapped
     nxt, facts = u.explicit_model()
     r = compile_rules(rules, translator=translator)
     table = synthesize_explicit(nxt, facts, r.ruleset, k=k, method=method, clingo=clingo)
-    return TableAdapter(table, lambda e: e.unwrapped.state_index(), lambda e: e.unwrapped.haud_facts())
+    predict = None
+    if hasattr(u, "haud_predict"):
+        predict = lambda e, a: e.unwrapped.haud_predict(a)  # noqa: E731
+        table.unknown_state = "check_rules"
+    return TableAdapter(table, lambda e: e.unwrapped.state_index(), lambda e: e.unwrapped.haud_facts(),
+                        predict)
 
 
 try:

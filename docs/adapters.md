@@ -16,7 +16,7 @@ env = haud.ShieldWrapper(env, rules, adapter=...)  # or given
 | `WorldAdapter` | `env.unwrapped.world` can `copy()`, `step(a)`, `facts()` (the ported warehouse, rus's skill world). Exact. |
 | `ProtocolAdapter` | the env implements `haud_facts()` and `haud_predict(action)`. |
 | `CallbackAdapter(n_actions, facts, predict)` | you have your own one-step model. |
-| `TableAdapter(table, state_fn)` | a precompiled `TableShield` (from `synthesize_table`, Clingo or native); O(1). |
+| `TableAdapter(table, state_fn, facts_fn=None, predict_fn=None)` | a precompiled `TableShield` (from `synthesize_table`, Clingo or native); O(1). In a state the table does not cover it checks the rules through `predict_fn` or denies, per `table.unknown_state` ([api.md](api.md)). |
 
 Two ways for a learner to live with a shield, and the experiment shows they
 are not equivalent (see [experiments.md](experiments.md)):

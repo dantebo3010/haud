@@ -91,3 +91,77 @@ def test_fallback_choices():
         w.step(3)
         _, _, _, _, info = w.step(3)
         assert info["haud"]["executed"] == want
+
+
+def _partial_grid(policy, *, predict=True, fallback="first_safe"):
+    """wall6 behind a table that covers only the cells with x <= 1."""
+    import haud
+    from haud.envs.hazard_grid import HazardGridEnv, hazard_rules
+
+    env = HazardGridEnv("wall6")
+    rules = hazard_rules(env.hazards)
+    full = haud.synthesize_table(env, rules).table
+    part = haud.TableShield(4)
+    keep = [s for s in range(36) if env.pos_of(s)[0] <= 1]
+    part.add_known(keep)
+    for s, a in full.unsafe_pairs():
+        if s in keep:
+            part.add_unsafe(s, a)
+    part.unknown_state = policy
+    u = lambda e: e.unwrapped  # noqa: E731
+    adapter = haud.TableAdapter(part, lambda e: u(e).state_index(), lambda e: u(e).haud_facts(),
+                                (lambda e, a: u(e).haud_predict(a)) if predict else None)
+    w = haud.ShieldWrapper(env, rules, adapter=adapter, fallback=fallback)
+    w.reset(seed=0)
+    for _ in range(2):  # (0,0) -> (1,0) -> (2,0), the last one outside the table
+        w.step(3)
+    return w, part
+
+
+def test_partial_table_denies_unknown_states_by_default():
+    import haud
+    from haud.envs.hazard_grid import HazardGridEnv
+
+    t = haud.TableShield(4)
+    assert t.unknown_state == "deny" and not t.is_known(0) and t.mask(0) == [False] * 4
+    assert t.unknown_lookups == 4
+    t.add_unsafe(0, 3)
+    assert t.is_known(0) and t.mask(0) == [True, True, True, False]
+    with pytest.raises(ValueError):
+        t.unknown_state = "open"
+    env = HazardGridEnv("wall6")
+    assert haud.synthesize_table(env, []).table.unknown_state == "check_rules"
+    assert haud.grid_shield(6, [(3, 0)]).has_rule_check
+
+    w, part = _partial_grid("deny")
+    assert w.unwrapped.pos == (2, 0) and w.in_unknown_state()
+    assert w.shield_mask().tolist() == [False] * 4
+    _, _, _, _, info = w.step(0)  # "up" is safe, but the table cannot say so
+    h = info["haud"]
+    assert h["unknown_state"] and h["blocked"] and h["executed"] is None and not h["trap"]
+    assert h["unknown_states"] == 1 and w.unwrapped.pos == (2, 0)
+    assert part.unknown_lookups > 0
+
+
+def test_partial_table_deny_runs_a_declared_fallback():
+    w, _ = _partial_grid("deny", fallback=2)
+    _, _, _, _, info = w.step(3)
+    assert info["haud"]["executed"] == 2 and w.unwrapped.pos == (1, 0)
+
+
+def test_partial_table_checks_rules_in_unknown_states():
+    w, _ = _partial_grid("check_rules")
+    assert w.shield_mask().tolist() == [True, True, True, False]
+    _, _, _, _, info = w.step(3)  # right would enter the hazard (3,0)
+    h = info["haud"]
+    assert h["unknown_state"] and h["intervened"] and h["executed"] == 0
+    assert not info["violation"] and h["unknown_states"] == 1
+    # without a prediction the wrapper cannot check the rules: it denies
+    w2, _ = _partial_grid("check_rules", predict=False)
+    assert w2.shield_mask().tolist() == [False] * 4
+
+
+def test_partial_table_allow_is_the_old_fail_open_behaviour():
+    w, _ = _partial_grid("allow")
+    _, _, _, _, info = w.step(3)
+    assert info["violation"] and info["haud"]["unknown_state"] and not info["haud"]["intervened"]

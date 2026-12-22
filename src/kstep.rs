@@ -33,6 +33,7 @@
 //!   [`crate::asp::synthesize_from_transitions`], so the two can be
 //!   cross-checked for every `k`.
 
+use crate::rule_shield::FromModel;
 use crate::rules::RuleSet;
 use crate::table::TableShield;
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -209,9 +210,13 @@ pub fn synthesize_indexed(
 
 /// Synthesize a k-step [`TableShield`] for `model` under `rules`.
 ///
-/// Only reachable, non-violating states are judged; a state the shield has
-/// never seen is treated as safe for every action, so build the shield from
-/// the same initial states the agent starts in.
+/// Only reachable, non-violating states are judged. Every explored state
+/// becomes a known state of the table (a rule-breaking state is known, with
+/// no action unsafe: the episode is over there). A state outside the
+/// exploration is unknown, and this table denies every action in it
+/// ([`crate::UnknownState::Deny`]): it cannot keep the model to check the rules
+/// there. Use [`synthesize_checked`] to check the rules instead, and build
+/// the shield from the same initial states the agent starts in.
 pub fn synthesize<M: Model>(
     model: &M,
     rules: &RuleSet,
@@ -230,17 +235,37 @@ pub fn synthesize<M: Model>(
     );
     t.n_states = ex.states.len();
     t.k = k;
+    t.extend_known(ex.states);
     t
+}
+
+/// [`synthesize`], plus the rules checked on the model's one-step
+/// prediction for states outside the table ([`crate::UnknownState::CheckRules`],
+/// the default whenever the rules are at hand). The table keeps a clone of
+/// the model.
+pub fn synthesize_checked<M>(
+    model: &M,
+    rules: &RuleSet,
+    k: u32,
+    sweep: Sweep,
+) -> TableShield<M::State>
+where
+    M: Model + Clone + Send + Sync + 'static,
+    M::State: 'static,
+{
+    synthesize(model, rules, k, sweep).check_rules_with(FromModel(model.clone()), rules.clone())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::shield::Shield;
+    use crate::table::UnknownState;
 
     /// A corridor 0..=4 with a cliff at 5; action 0 = left, 1 = right,
     /// 2 = stay. A battery of `b` steps; reaching battery 0 anywhere but
     /// cell 0 breaks the rule.
+    #[derive(Clone)]
     struct Corridor {
         battery: u32,
     }
@@ -284,7 +309,31 @@ mod tests {
         let sh = synthesize(&m, &rules(), 1, Sweep::InPlace);
         // stepping right from 4 into the cliff is unsafe, nothing else
         assert!(!sh.is_safe(&(4, 5), 1));
-        assert!(sh.is_safe(&(3, 7), 1));
+        assert!(sh.is_safe(&(3, 6), 1));
+        assert_eq!(sh.unknown_lookups(), 0);
+    }
+
+    #[test]
+    fn partial_enumeration_does_not_fail_open() {
+        // From (0, 9) the agent reaches x = 3 with battery 6 at most, so
+        // (3, 7) and (4, 7) are outside the table.
+        let m = Corridor { battery: 9 };
+        let sh = synthesize(&m, &rules(), 1, Sweep::InPlace);
+        assert!(sh.is_known(&(4, 5)) && !sh.is_known(&(4, 7)));
+        assert_eq!(sh.unknown_state(), UnknownState::Deny);
+        assert_eq!(sh.mask(&(4, 7)), vec![false; 3]);
+        assert_eq!(sh.unknown_lookups(), 3);
+        // with the rules as the fallback: right from 4 is the cliff
+        let checked = synthesize_checked(&m, &rules(), 1, Sweep::InPlace);
+        assert_eq!(checked.unknown_state(), UnknownState::CheckRules);
+        assert_eq!(checked.mask(&(4, 7)), vec![true, false, true]);
+        assert!(checked.is_safe(&(3, 7), 1));
+        assert_eq!(checked.unknown_lookups(), 4);
+        assert!(checked.same_pairs(&sh));
+        // the old behaviour, opt-in
+        let mut open = sh.clone();
+        open.set_unknown_state(UnknownState::Allow);
+        assert_eq!(open.mask(&(4, 7)), vec![true; 3]);
     }
 
     #[test]

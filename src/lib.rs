@@ -53,4 +53,4 @@ pub use kstep::{Model, Sweep};
 pub use rule_shield::{FromModel, Predictor, RuleShield};
 pub use rules::{Facts, Rule, RuleError, RuleSet};
 pub use shield::{AllowAll, Decision, Fallback, Shield};
-pub use table::{Diagnostics, TableShield};
+pub use table::{Diagnostics, RuleCheck, TableShield, UnknownState};

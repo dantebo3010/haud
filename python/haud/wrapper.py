@@ -38,15 +38,25 @@ class ShieldWrapper(gym.Wrapper):
     If no action is safe (a trap), the proposal is executed and
     ``info["haud"]["trap"]`` is set.
 
+    With a table adapter, a state the table does not cover is decided by
+    ``table.unknown_state``: ``"deny"`` allows nothing, so the proposal is
+    blocked, or replaced by ``fallback`` when that is a fixed ``int`` (the
+    declared safe action), never executed as a trap; ``"check_rules"`` checks
+    the rules on the adapter's prediction (if the table has no rule check of
+    its own and the adapter cannot predict, it denies); ``"allow"`` allows
+    everything (opt-in). Such steps set ``info["haud"]["unknown_state"]`` and
+    count in ``info["haud"]["unknown_states"]``.
+
     Every step adds ``info["haud"]``: ``proposed``, ``executed`` (``None``
     if blocked), ``intervened``, ``blocked``, ``trap``, ``blocked_rules``
     (the rules the proposal would have broken), ``violation`` and
     ``violated_rules`` (rules the new state breaks: 0 for the stated rules
     unless the model mispredicts or a trap forced the step),
     ``env_violation`` (the environment's own ``violation`` flag or
-    ``cost > 0``, which also catches rules the shield was not given), and
-    the episode counters ``interventions``, ``violations`` and
-    ``env_violations``.
+    ``cost > 0``, which also catches rules the shield was not given),
+    ``unknown_state`` (the table did not cover the state), and the episode
+    counters ``interventions``, ``violations``, ``env_violations`` and
+    ``unknown_states``.
 
     ``action_masks()`` returns the shield mask (and the environment's own
     mask, if it has one), for action-masking learners such as sb3-contrib's
@@ -83,10 +93,26 @@ class ShieldWrapper(gym.Wrapper):
         a = int(action)
         table = self.adapter.table
         if table is not None:
-            return [] if table.is_safe(self.adapter.state(self.env), a) else [-1]
+            s = self.adapter.state(self.env)
+            if not table.is_known(s) and self._rules_for_unknown(table):
+                return self._rule_hits(a)
+            return [] if table.is_safe(s, a) else [-1]
+        return self._rule_hits(a)
+
+    def _rule_hits(self, a: int) -> list[int]:
         if len(self.rules) == 0:
             return []
         return self.rules.violations(self.adapter.predict(self.env, a))
+
+    def _rules_for_unknown(self, table) -> bool:
+        """True if the wrapper checks the rules itself in an unknown state."""
+        return (table.unknown_state == "check_rules" and not table.has_rule_check
+                and getattr(self.adapter, "can_predict", False))
+
+    def in_unknown_state(self) -> bool:
+        """True if the shield is a table that does not cover the current state."""
+        table = self.adapter.table
+        return table is not None and not table.is_known(self.adapter.state(self.env))
 
     def is_safe(self, action: int) -> bool:
         return not self.blocked_rules(action)
@@ -96,7 +122,9 @@ class ShieldWrapper(gym.Wrapper):
         n = self.adapter.n_actions
         table = self.adapter.table
         if table is not None:
-            return np.asarray(table.mask(self.adapter.state(self.env)), dtype=bool)
+            s = self.adapter.state(self.env)
+            if table.is_known(s) or not self._rules_for_unknown(table):
+                return np.asarray(table.mask(s), dtype=bool)
         if len(self.rules) == 0:
             return np.ones(n, dtype=bool)
         return np.fromiter((self.is_safe(a) for a in range(n)), dtype=bool, count=n)
@@ -145,6 +173,7 @@ class ShieldWrapper(gym.Wrapper):
         self.interventions = 0
         self.violations = 0
         self.env_violations = 0
+        self.unknown_states = 0
 
     def reset(self, *, seed: int | None = None, options: dict[str, Any] | None = None):
         obs, info = self.env.reset(seed=seed, options=options)
@@ -158,6 +187,9 @@ class ShieldWrapper(gym.Wrapper):
 
     def step(self, action):
         proposed = int(action)
+        unknown = self.in_unknown_state()
+        if unknown:
+            self.unknown_states += 1
         hit = self.blocked_rules(proposed)
         executed: int | None = proposed
         trap = blocked = False
@@ -167,13 +199,20 @@ class ShieldWrapper(gym.Wrapper):
                 blocked, executed = True, None
             else:
                 choice = self._choose(proposed)
-                if choice is None:
-                    trap = True  # nothing is safe: execute the proposal
-                else:
+                if choice is not None:
                     executed = choice
+                elif unknown:
+                    # a state the table does not cover: never fail open
+                    fb = self.fallback
+                    if isinstance(fb, (int, np.integer)):
+                        executed = int(fb)
+                    else:
+                        blocked, executed = True, None
+                else:
+                    trap = True  # nothing is safe: execute the proposal
         if executed is None:
             info = dict(self._last_info)
-            info["haud"] = self._record(proposed, None, True, True, False, hit, [], False)
+            info["haud"] = self._record(proposed, None, True, True, False, hit, [], False, unknown)
             return self._last_obs, 0.0, False, False, info
         obs, reward, terminated, truncated, info = self.env.step(executed)
         violated = []
@@ -188,10 +227,12 @@ class ShieldWrapper(gym.Wrapper):
             self.env_violations += 1
         self._last_obs, self._last_info = obs, dict(info)
         info = dict(info)
-        info["haud"] = self._record(proposed, executed, bool(hit), False, trap, hit, violated, env_violation)
+        info["haud"] = self._record(proposed, executed, bool(hit), False, trap, hit, violated, env_violation,
+                                    unknown)
         return obs, reward, terminated, truncated, info
 
-    def _record(self, proposed, executed, intervened, blocked, trap, hit, violated, env_violation):
+    def _record(self, proposed, executed, intervened, blocked, trap, hit, violated, env_violation,
+                unknown=False):
         asp = self.rules.asp
         name = lambda i: "table" if i < 0 else asp[i]  # noqa: E731
         return {
@@ -204,7 +245,9 @@ class ShieldWrapper(gym.Wrapper):
             "violation": bool(violated),
             "violated_rules": [asp[i] for i in violated],
             "env_violation": env_violation,
+            "unknown_state": unknown,
             "interventions": self.interventions,
             "violations": self.violations,
             "env_violations": self.env_violations,
+            "unknown_states": self.unknown_states,
         }

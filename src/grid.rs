@@ -9,6 +9,7 @@
 
 use crate::asp::{AspError, Clingo};
 use crate::kstep::{self, Model, Sweep};
+use crate::rule_shield::FromModel;
 use crate::rules::RuleSet;
 use crate::table::TableShield;
 use std::collections::BTreeSet;
@@ -84,13 +85,21 @@ impl GridModel {
         }
         t.n_states = (self.n * self.n) as usize - self.forbidden.len();
         t.source = "direct".to_string();
-        t
+        self.finish(t)
+    }
+
+    /// Every cell is a known state (a forbidden cell has no unsafe action:
+    /// the episode is over there); anything else, such as an index past the
+    /// grid, is checked against [`GridModel::rules`].
+    fn finish(&self, mut t: TableShield<u64>) -> TableShield<u64> {
+        t.extend_known(0..(self.n * self.n) as u64);
+        t.check_rules_with(FromModel(self.clone()), self.rules())
     }
 
     /// k-step shield over the same grid for arbitrary extra `rules` (on the
     /// fact `at((x,y))`), by native bounded reachability.
     pub fn kstep_shield(&self, rules: &RuleSet, k: u32) -> TableShield<u64> {
-        kstep::synthesize(self, rules, k, Sweep::InPlace)
+        kstep::synthesize_checked(self, rules, k, Sweep::InPlace)
     }
 
     /// The ASP program from which Clingo derives `unsafe(X,Y,Action)`.
@@ -127,7 +136,7 @@ impl GridModel {
         }
         t.n_states = (self.n * self.n) as usize - self.forbidden.len();
         t.source = "asp".to_string();
-        Ok(t)
+        Ok(self.finish(t))
     }
 }
 
