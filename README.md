@@ -93,8 +93,11 @@ broke a rule. The **success cost could not be measured**: this planner
 completes no task with or without the shield, and shielded runs delivered
 slightly more goals (+0.8 points, CI ±1.1), most likely because a violation
 ends the unshielded episode early. Replanning after a block did not help. Rule translation was 100/100
-for both templates and LLM, but on the generator's own fixed phrasing
-([#7](https://github.com/darg-labs/haud/issues/7) measures paraphrases).
+for both templates and LLM, but on the generator's own fixed phrasing. On
+100 sealed hand-written paraphrases the templates translate only 21 and
+report the rest, never guessing; templates then an LLM (Qwen3-4B) get 73
+right (CI 64-81) and **14 silently wrong** (CI 9-22), so check translated
+rules ([`receipts/nl/README.md`](receipts/nl/README.md)).
 
 **RL learner** (tabular Q-learning, 300 episodes, 10 seeds) on two
 Safety-Gymnasium-style hazard grids. Full table and pins:
@@ -146,9 +149,12 @@ Every number is in [CLAIMS.md](CLAIMS.md) with its file and command.
 - **The success cost of shielding an LLM planner** is hard to read because
   the 3B planner rarely completes a task with or without the shield
   ([#6](https://github.com/darg-labs/haud/issues/6)).
-- **Translation accuracy** is measured only on the task generator's own
-  phrasing, which the templates were written for
-  ([#7](https://github.com/darg-labs/haud/issues/7)).
+- **English rules in free phrasing**: on sealed paraphrases the templates
+  cover 21 of 100 rules and templates plus an LLM get 73 right, with 14
+  silently wrong; on tuple-valued vocabularies such as `at((X,Y))` the LLM
+  translator mostly fails (flagged)
+  ([`receipts/nl/README.md`](receipts/nl/README.md);
+  templates for more rule kinds: [#8](https://github.com/darg-labs/haud/issues/8)).
 - **Shielded learners depend on the shield at deployment**
   ([#13](https://github.com/darg-labs/haud/issues/13)). (A learner behind a
   replacing shield must update the moves it proposed, or it can stall:

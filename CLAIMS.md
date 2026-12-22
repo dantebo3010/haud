@@ -34,6 +34,31 @@ is identical at both.
 | L8 | Replanning after a block | 106 replans in total; goals delivered 2.2% vs 3.0% for block-and-skip |
 | L9 | English-to-ASP translation on the generator's phrasing | templates 100/100, LLM 100/100 (CI 96-100%); no repair rounds needed |
 
+## English rules to ASP on paraphrases (#7)
+
+Evidence: [`receipts/nl/qwen3-4b/results.jsonl`](receipts/nl/qwen3-4b/results.jsonl)
+(every rule, translation and model reply), summarised in
+[`receipts/nl/qwen3-4b/summary.md`](receipts/nl/qwen3-4b/summary.md) and
+[`receipts/nl/README.md`](receipts/nl/README.md). Benchmark:
+[`benchmarks/nl_rules/sealed.jsonl`](benchmarks/nl_rules/sealed.jsonl), 100
+hand-written rules, sha256 `fc1e0ffd79ce9d591f0e6988a976202213e423df02dc1f95bac890fcd0f0b85c`,
+committed in 8558d14 before any translator ran on it. Command: start
+`llama-server` as in the summary's pins, then `python experiments/nl_paraphrase.py
+--split sealed --url http://127.0.0.1:8095/v1 --out receipts/nl/qwen3-4b` with the
+model pins. Commit deb7321. Model: Qwen3-4B-Instruct-2507 `Q4_K_M` GGUF
+(`unsloth/Qwen3-4B-Instruct-2507-GGUF` revision `a06e946bb6b655725eafa393f4a9745d460374c9`,
+sha256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`), llama.cpp
+`b13171-88405c1af`, 4 CPU threads, temperature 0. Correct means the same models:
+Clingo finds no state of the domain that one rule set allows and the other
+forbids. Wilson 95% intervals.
+
+| # | Claim | Value |
+|---|---|---|
+| N1 | Templates alone on 100 sealed paraphrases | 21/100 correct (CI 14-30); 0/100 silently wrong (CI 0-4); the other 79 reported as unmatched |
+| N2 | LLM alone | 66/100 correct (CI 56-75), 64/100 exact; 15/100 silently wrong (CI 9-23) |
+| N3 | Templates, then the LLM for what they miss | 73/100 correct (CI 64-81), 71/100 exact; 13 flagged; 14/100 silently wrong (CI 9-22) |
+| N4 | LLM alone by vocabulary | warehouse 61/75 correct; grid (`at((X,Y))`) 5/25, the rest mostly rejected by the vocabulary check |
+
 ## RL learner (hazard grids)
 
 Evidence: [`receipts/rl/runs.csv`](receipts/rl/runs.csv), summarised in
