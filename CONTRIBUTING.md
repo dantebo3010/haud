@@ -43,6 +43,12 @@ haud makes claims about safety, so every claim has to be checkable.
   does not guarantee" sections true. A negative or mixed result is a result:
   write it down plainly.
 
+## Where to start
+
+- **[Good first issues](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3A%22good+first+issue%22)**: small, with exact file pointers and a checkable "Done when".
+- **By track**: every issue carries one `track:` label, so you can filter by the kind of work you like: [robot safety](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3A%22track%3A+robot-safety%22), [robotics integration](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3A%22track%3A+robotics-integration%22), [robot learning](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3A%22track%3A+robot-learning%22) and [benchmarks and data](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3A%22track%3A+benchmarks-and-data%22). The same labels are used across Darg Labs, so an [org-wide search](https://github.com/search?q=org%3Adarg-labs+is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22&type=issues) finds starting points in every project.
+- **Larger work**: [help wanted](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3A%22help+wanted%22) issues, for example Nav2 keep-out zones, a C/C++ interface and multi-agent shielding, and the open questions labelled [`research`](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3Aresearch) and [`benchmark`](https://github.com/darg-labs/haud/issues?q=is%3Aopen+label%3Abenchmark).
+
 ## Claiming an issue
 
 Pick an issue from the [roadmap](ROADMAP.md) or the
