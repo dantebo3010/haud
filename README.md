@@ -6,6 +6,8 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 [![Rust 1.88+](https://img.shields.io/badge/rust-1.88%2B-orange.svg)](Cargo.toml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](python/pyproject.toml)
+[![Release](https://img.shields.io/github/v/release/darg-labs/haud?include_prereleases&sort=semver)](https://github.com/darg-labs/haud/releases)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/darg-labs/haud/badge)](https://scorecard.dev/viewer/?uri=github.com/darg-labs/haud)
 
 [Quickstart](#quickstart) ·
 [Results](#headline-results) ·
