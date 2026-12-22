@@ -5,7 +5,10 @@ type: software
 authors:
   - name: "the Darg Labs contributors"
 repository-code: "https://github.com/darg-labs/haud"
-license: "MIT OR Apache-2.0"
+# A list means either licence, at the user's option (MIT OR Apache-2.0).
+license:
+  - MIT
+  - Apache-2.0
 version: "0.1.0"
 date-released: "2026-12-21"
 keywords:
