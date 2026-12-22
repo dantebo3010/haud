@@ -32,4 +32,3 @@ Repository = "https://github.com/darg-labs/haud"
 # installed as haud._native.
 python-source = "."
 module-name = "haud._native"
-include = [{ path = "README.md", format = "sdist" }]

@@ -69,9 +69,11 @@ issue first so we can agree on the scope.
 
 ## Licence
 
-No CLA and no DCO sign-off. By contributing you agree that your contribution
-is licensed under the repository's licence, MIT OR Apache-2.0, as described in
-the [README](README.md#license).
+No CLA and no DCO sign-off. Unless you explicitly state otherwise, any
+contribution intentionally submitted for inclusion in the work by you, as
+defined in the Apache-2.0 license, shall be dual licensed under MIT OR
+Apache-2.0, as described in the [README](README.md#license), without any
+additional terms or conditions.
 
 ## Conduct and security
 
